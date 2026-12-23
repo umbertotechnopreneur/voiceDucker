@@ -20,15 +20,15 @@ pwsh -NoProfile -File scripts/build.ps1 -Architecture ARM64 -Configuration Relea
 pwsh -NoProfile -File scripts/package-portable.ps1 -Runtime win-arm64
 ```
 
-The release MSI command requires the official signing certificate, existing WiX
+The MSI command requires the owner's personal Certum certificate, existing WiX
 extension DLLs and a separately built, signed prerequisite detector. A local
-development MSI can use `-Channel Local -SkipSetup` and the shared development
-certificate. No WiX extensions are installed automatically. `-SkipSetup` creates
+development MSI can use `-Channel Local -SkipSetup` with the same Certum
+certificate and a timestamp. No WiX extensions are installed automatically. `-SkipSetup` creates
 the MSI without the setup bootstrapper; the release bootstrapper additionally
 needs existing WiX extension DLLs, its WiX SDK and official prerequisite installers.
 For a local Debug ZIP, use `scripts/package-portable.ps1 -Channel Local` after
-building Debug; it uses the shared development certificate and a separate output
-directory. Release packages use the official certificate.
+building Debug; it uses the personal Certum certificate and a separate output
+directory. Release packages use the same certificate and a timestamp.
 Do not pass `-Run` to prepare a release. Existing running applications are not
 stopped. ZIPs include the app, README, MIT license,
 screenshot and notices copied from restored NuGet dependencies. Keep each ZIP's

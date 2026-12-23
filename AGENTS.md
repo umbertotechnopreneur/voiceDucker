@@ -60,6 +60,7 @@ or startup registration without a request.
 
 - Read `README.md` and inspect Git status before editing.
 - Keep generated outputs and logs out of Git. Pin package versions.
+- Sign local and authorized release executables and Windows installers with the owner's personal Certum certificate and a timestamp. Connect SimplySign in the current Windows account; use the public thumbprint to disambiguate when needed. Keep Store signing separate and do not change package identity or publisher automatically.
 - Do not add migration paths or compatibility branches solely for older app versions.
   Keep current user choices and runtime safety checks; they are not legacy support.
 - Announce any planned app launch, close, termination or restart before doing it,

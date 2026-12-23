@@ -14,8 +14,8 @@ if ($ExecutableRelativePath -notmatch '^[A-Za-z0-9 _.-]+(?:[\\/][A-Za-z0-9 _.-]+
     @($ExecutableRelativePath -split '[\\/]' | Where-Object { $_ -eq '.' -or $_ -eq '..' }).Count) {
     throw 'ExecutableRelativePath must be a safe path below LocalAppData.'
 }
-$thumbprint = [Environment]::GetEnvironmentVariable('VIBEWARE_RELEASE_CERTIFICATE_THUMBPRINT', 'Process')
-if ($thumbprint -notmatch '\A[0-9a-fA-F]{40}\z') { throw 'The official release certificate thumbprint is required.' }
+$certificate = & (Join-Path $PSScriptRoot 'Get-VibeWareOfficialCertificate.ps1')
+try { $thumbprint = $certificate.Thumbprint } finally { $certificate.Dispose() }
 $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio/Installer/vswhere.exe'
 $installation = & $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
 if ($LASTEXITCODE -ne 0 -or !$installation) { throw 'Visual Studio C++ Build Tools are required.' }

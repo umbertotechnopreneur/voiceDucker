@@ -80,11 +80,7 @@ try {
         throw "The build did not create $stagedExecutable"
     }
     if ($IsWindows -and $env:GITHUB_ACTIONS -ne 'true') {
-        if ($Configuration -eq 'Debug') {
-            & (Join-Path $PSScriptRoot 'packaging/Sign-VibeWareDevelopmentFile.ps1') -Path $stagedExecutable -Publisher 'CN=Umberto Giacobbi'
-        } else {
-            & (Join-Path $PSScriptRoot 'packaging/Sign-VibeWareOfficialFile.ps1') -Path $stagedExecutable
-        }
+        & (Join-Path $PSScriptRoot 'packaging/Sign-VibeWareOfficialFile.ps1') -Path $stagedExecutable
     }
 
     [void][IO.Directory]::CreateDirectory((Split-Path -Parent $outputDirectory))

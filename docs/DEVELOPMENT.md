@@ -26,7 +26,7 @@ Run from the repository folder:
 pwsh -NoProfile -File scripts/build.ps1 -Architecture x64 -Configuration Debug -Run
 ```
 
-The Debug app is at `artifacts/app/Debug/win-x64/VoiceDucker.exe`. Release output uses `artifacts/app/Release/win-x64/`. Omit `-Run` to build only. Restore missing dependencies separately after owner authorization; the build does not restore them automatically.
+The Debug app is at `artifacts/app/Debug/win-x64/VoiceDucker.exe`. Release output uses `artifacts/app/Release/win-x64/`. Omit `-Run` to build only. Restore missing dependencies separately after owner authorization; the build does not restore them automatically. Connect SimplySign in the current Windows account: local executables are signed and timestamped with the owner's personal Certum certificate. If more than one certificate matches, set the public thumbprint in the process variable `VIBEWARE_RELEASE_CERTIFICATE_THUMBPRINT`.
 
 ## Find the code
 
@@ -169,11 +169,12 @@ that an older process has already forgotten.
 
 ## Install a local MSIX
 
-Use the shared VibeWare development certificate registered for the current Windows account.
-The local package uses publisher `CN=Umberto Giacobbi` and selects the registered certificate.
+Local MSIX signing requires the owner's personal Certum certificate and a package
+publisher that exactly matches its subject. The tracked local publisher may not
+match; the script fails rather than silently changing package identity.
 
 ```powershell
-pwsh -NoProfile -File scripts/package-msix.ps1 -Architecture x64 -Configuration Debug -Install
+pwsh -NoProfile -File scripts/package-msix.ps1 -Architecture x64 -Configuration Debug -CertificateThumbprint $certumThumbprint -Install
 ```
 
 This builds Debug, stops the running app and installs the MSIX. Omit

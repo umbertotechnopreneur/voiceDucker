@@ -22,16 +22,12 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $repo = $root
 if ($WixExtensions.Count -lt 2) { throw 'Provide the existing WiX Netfx and UI extension DLL paths.' }
+$certificate = & (Join-Path $repo 'scripts/packaging/Get-VibeWareOfficialCertificate.ps1')
+try { $thumbprint = $certificate.Thumbprint } finally { $certificate.Dispose() }
+$defaultSigner = Join-Path $repo 'scripts/packaging/Sign-VibeWareOfficialFile.ps1'
 if ($Channel -eq 'Local') {
     if (-not $SkipSetup -or $SetupOptions) { throw 'Local development creates a standalone MSI with -SkipSetup.' }
-    $certificate = & (Join-Path $repo 'scripts/packaging/Get-VibeWareDevelopmentCertificate.ps1') -Publisher 'CN=Umberto Giacobbi'
-    try { $thumbprint = $certificate.Thumbprint } finally { $certificate.Dispose() }
-    $defaultSigner = Join-Path $repo 'scripts/packaging/Sign-VibeWareDevelopmentFile.ps1'
     if (-not $PSBoundParameters.ContainsKey('OutputDirectory')) { $OutputDirectory = Join-Path $root 'artifacts/installers/local' }
-} else {
-    $thumbprint = [Environment]::GetEnvironmentVariable('VIBEWARE_RELEASE_CERTIFICATE_THUMBPRINT', 'Process')
-    if ($thumbprint -notmatch '\A[0-9a-fA-F]{40}\z') { throw 'Set the official release certificate thumbprint for this process.' }
-    $defaultSigner = Join-Path $repo 'scripts/packaging/Sign-VibeWareOfficialFile.ps1'
 }
 $signer = if ($SignerPath) { (Resolve-Path -LiteralPath $SignerPath).Path } else { $defaultSigner }
 if (!$WindowsAppRuntimeMetadataPath) {
@@ -41,10 +37,11 @@ if (!$WindowsAppRuntimeMetadataPath) {
 if (!$SkipSetup -and !$SetupOptions -and (!$WixSdkRoot -or !$WindowsAppRuntimeInstaller -or !$WindowsAppRuntimeUrl)) {
     throw 'The setup requires the WiX native SDK and the official Windows App Runtime installer and URL.'
 }
-$payload = if ($PayloadDirectory) { [IO.Path]::GetFullPath($PayloadDirectory) } else { Join-Path $root "artifacts/app/Release/win-$Architecture" }
+$configuration = if ($Channel -eq 'Local') { 'Debug' } else { 'Release' }
+$payload = if ($PayloadDirectory) { [IO.Path]::GetFullPath($PayloadDirectory) } else { Join-Path $root "artifacts/app/$configuration/win-$Architecture" }
 $executable = Join-Path $payload 'VoiceDucker.exe'
 if (-not (Test-Path -LiteralPath $executable -PathType Leaf)) {
-    throw "Build the $Architecture Release app before packaging the MSI."
+    throw "Build the $Architecture $configuration app before packaging the MSI."
 }
 
 $artifactRoot = [IO.Path]::GetFullPath((Join-Path $root 'artifacts')).TrimEnd([IO.Path]::DirectorySeparatorChar)
@@ -66,8 +63,8 @@ if ($signature.Status -eq 'NotSigned') {
     $signature = Get-AuthenticodeSignature -LiteralPath $executable
 }
 if ($signature.Status -ne 'Valid' -or $signature.SignerCertificate.Thumbprint -ne $thumbprint -or
-    ($Channel -eq 'Release' -and -not $signature.TimeStamperCertificate)) {
-    throw 'VoiceDucker.exe must be signed by the selected channel certificate; release signatures also require a timestamp.'
+    -not $signature.TimeStamperCertificate) {
+    throw 'VoiceDucker.exe must be signed and timestamped with the personal Certum certificate.'
 }
 
 [xml]$project = Get-Content -LiteralPath (Join-Path $root 'VoiceDucker.csproj') -Raw
@@ -79,7 +76,7 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'WiX source generation failed.' }
     & (Join-Path $repo 'scripts/packaging/Add-VibeWareWinAppDetection.ps1') -Source $source `
         -ActionDll $PrerequisiteActionDll -MetadataPath $WindowsAppRuntimeMetadataPath `
-        -Architecture $Architecture -ExpectedThumbprint $thumbprint -DevelopmentSigning:($Channel -eq 'Local')
+        -Architecture $Architecture -ExpectedThumbprint $thumbprint
     if ($SkipSetup -and $SetupOptions) { throw 'SkipSetup cannot be combined with SetupOptions.' }
     if (!$SkipSetup -and !$SetupOptions) {
         $setupWork = [IO.Directory]::CreateDirectory((Join-Path $work.FullName 'setup'))
@@ -125,8 +122,8 @@ try {
     & (Join-Path $repo 'scripts/packaging/Build-WindowsMsi.ps1') @buildOptions
     $msiSignature = Get-AuthenticodeSignature -LiteralPath $output
     if ($msiSignature.Status -ne 'Valid' -or $msiSignature.SignerCertificate.Thumbprint -ne $thumbprint -or
-        ($Channel -eq 'Release' -and -not $msiSignature.TimeStamperCertificate)) {
-        throw 'The MSI must use the selected channel certificate; release signatures also require a timestamp.'
+        -not $msiSignature.TimeStamperCertificate) {
+        throw 'The MSI must be signed and timestamped with the personal Certum certificate.'
     }
 } finally {
     if ($work.Parent.FullName -eq (Split-Path -Parent $output) -and -not $work.LinkType) {

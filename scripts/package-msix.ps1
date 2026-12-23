@@ -87,7 +87,7 @@ Assert-PackagePath $destination
 
 if (-not $Unsigned) {
     if ([string]::IsNullOrWhiteSpace($CertificateThumbprint)) {
-        throw 'Provide the explicitly selected official certificate thumbprint; automatic development signing is disabled.'
+        throw 'Provide the explicitly selected personal Certum certificate thumbprint.'
     }
     $thumbprint = $CertificateThumbprint.Replace(' ', '').ToUpperInvariant()
     $certificate = Get-ChildItem Cert:\CurrentUser\My |
@@ -96,6 +96,9 @@ if (-not $Unsigned) {
     if ($null -eq $certificate -or $certificate.Subject -cne $publisher -or
         $certificate.NotAfter -le (Get-Date)) {
         throw "A valid private-key certificate with Subject '$publisher' is required."
+    }
+    if ($certificate.Issuer -notmatch 'Certum' -or $certificate.Subject -notmatch 'Open Source Developer Umberto Giacobbi') {
+        throw 'Local signed MSIX packages require the owner''s personal Certum certificate; the publisher must also match.'
     }
     if (@($certificate.EnhancedKeyUsageList | Where-Object ObjectId -eq '1.3.6.1.5.5.7.3.3').Count -eq 0) {
         throw 'The certificate must allow code signing.'

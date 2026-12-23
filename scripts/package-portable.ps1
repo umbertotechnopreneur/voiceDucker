@@ -44,17 +44,9 @@ $zip = Join-Path $archiveRoot "VoiceDucker-$Runtime.zip"
 if (Test-Path -LiteralPath $zip) { throw "Archive already exists: $zip" }
 if ($Unsigned -and $env:GITHUB_ACTIONS -ne 'true') { throw 'Local packages must use the appropriate signing certificate.' }
 if (-not $Unsigned) {
-    if ($Channel -eq 'Local') {
-        $certificate = & (Join-Path $root 'scripts/packaging/Get-VibeWareDevelopmentCertificate.ps1') -Publisher 'CN=Umberto Giacobbi'
-        try { $thumbprint = $certificate.Thumbprint } finally { $certificate.Dispose() }
-        $defaultSigner = Join-Path $root 'scripts/packaging/Sign-VibeWareDevelopmentFile.ps1'
-    } else {
-        $thumbprint = [Environment]::GetEnvironmentVariable('VIBEWARE_RELEASE_CERTIFICATE_THUMBPRINT', 'Process')
-        if ($thumbprint -notmatch '\A[0-9a-fA-F]{40}\z') {
-            throw 'Set VIBEWARE_RELEASE_CERTIFICATE_THUMBPRINT to the official release certificate thumbprint.'
-        }
-        $defaultSigner = Join-Path $root 'scripts/packaging/Sign-VibeWareOfficialFile.ps1'
-    }
+    $certificate = & (Join-Path $root 'scripts/packaging/Get-VibeWareOfficialCertificate.ps1')
+    try { $thumbprint = $certificate.Thumbprint } finally { $certificate.Dispose() }
+    $defaultSigner = Join-Path $root 'scripts/packaging/Sign-VibeWareOfficialFile.ps1'
     $signer = if ($SignerPath) { (Resolve-Path -LiteralPath $SignerPath).Path }
         else { $defaultSigner }
     $signature = Get-AuthenticodeSignature -LiteralPath (Join-Path $folder 'VoiceDucker.exe')
@@ -63,8 +55,8 @@ if (-not $Unsigned) {
         $signature = Get-AuthenticodeSignature -LiteralPath (Join-Path $folder 'VoiceDucker.exe')
     }
     if ($signature.Status -ne 'Valid' -or $signature.SignerCertificate.Thumbprint -ne $thumbprint -or
-        ($Channel -eq 'Release' -and -not $signature.TimeStamperCertificate)) {
-        throw 'VoiceDucker.exe must use the selected channel certificate; release signatures also require a timestamp.'
+        -not $signature.TimeStamperCertificate) {
+        throw 'VoiceDucker.exe must be signed and timestamped with the personal Certum certificate.'
     }
 }
 Copy-Item -LiteralPath (Join-Path $root 'README.md'), (Join-Path $root 'LICENSE') -Destination $folder

@@ -50,7 +50,10 @@ if ($WindowsAppRuntimeVersion) {
     $metadataVersion = '{0}.{1}.{2}' -f $metadata.Release.Major,$metadata.Release.Minor,$metadata.Release.Patch
     if ($metadataVersion -ne $WindowsAppRuntimeVersion) { throw 'Runtime metadata does not match the product build.' }
 } elseif ($WindowsAppRuntimeMetadataPath -or $WindowsAppRuntimeInstaller -or $WindowsAppRuntimeUrl) { throw 'Windows App Runtime inputs were provided without a runtime requirement.' }
-if ([Environment]::GetEnvironmentVariable('VIBEWARE_RELEASE_CERTIFICATE_THUMBPRINT', 'Process') -ne $ExpectedThumbprint) { throw 'The connected release certificate must match ExpectedThumbprint.' }
+$certificate = & (Join-Path $PSScriptRoot 'Get-VibeWareOfficialCertificate.ps1')
+try {
+    if ($certificate.Thumbprint -ne $ExpectedThumbprint) { throw 'The connected Certum certificate must match ExpectedThumbprint.' }
+} finally { $certificate.Dispose() }
 $baOptions = @{ Architecture=$Architecture; WixSdkRoot=$WixSdkRoot; OutputDirectory=(Join-Path $work.FullName 'bootstrapper-extension'); ExecutableRelativePath=$ExecutableRelativePath }
 if ($WindowsAppRuntimeMetadataPath) { $baOptions.WindowsAppRuntimeMetadataPath = $WindowsAppRuntimeMetadataPath }
 if ($PythonVersion) { $baOptions.PythonVersion = $PythonVersion }
