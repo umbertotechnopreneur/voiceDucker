@@ -1,0 +1,57 @@
+<!--
+  Copyright (c) 2026 Umberto Giacobbi.
+  SPDX-License-Identifier: MIT
+
+  Shared WiX 5 bundle. The supplied runtime executable is read by the WiX binder
+  to record its hash. Burn downloads that exact file only when the runtime is
+  missing. The calling build must obtain and authenticate the Microsoft file.
+-->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:bal="http://wixtoolset.org/schemas/v4/wxs/bal"
+     xmlns:netfx="http://wixtoolset.org/schemas/v4/wxs/netfx">
+  <Bundle Name="$(var.ProductName)" Version="$(var.Version)" Manufacturer="VibeWare"
+          UpgradeCode="$(var.BundleUpgradeCode)" AboutUrl="$(var.ProductUrl)"
+          IconSourceFile="$(var.ProductIcon)">
+    <Variable Name="ProductHomeUrl" Type="string" Value="$(var.ProductUrl)" />
+    <Variable Name="VibeWareRequireWinApp" Type="numeric" Value="$(var.HasWinApp)" />
+    <Variable Name="VibeWareRequirePython" Type="numeric" Value="$(var.HasPython)" />
+    <Variable Name="VibeWareWinAppState" Type="numeric" Value="3" />
+    <Variable Name="VibeWarePythonState" Type="numeric" Value="3" />
+    <Variable Name="VibeWareDotNetConsent" Type="numeric" Value="0" />
+    <Variable Name="VibeWareWinAppConsent" Type="numeric" Value="0" />
+    <Variable Name="VibeWarePythonConsent" Type="numeric" Value="0" />
+    <Variable Name="VibeWareStartCheckbox" Type="numeric" Value="1" />
+    <netfx:DotNetCoreSearch RuntimeType="$(var.RuntimeType)" Platform="$(var.Architecture)"
+                            MajorVersion="10" Variable="RuntimeVersion" />
+    <BootstrapperApplication>
+      <bal:WixStandardBootstrapperApplication Theme="hyperlinkSidebarLicense"
+          LogoSideFile="$(var.SidebarImage)" ThemeFile="$(var.ThemeFile)"
+          LocalizationFile="$(var.LocalizationEnglish)" LicenseUrl="" SuppressOptionsUI="yes" />
+      <Payload Name="1033\thm.wxl" SourceFile="$(var.LocalizationEnglish)" Compressed="yes" />
+      <Payload Name="1040\thm.wxl" SourceFile="$(var.LocalizationItalian)" Compressed="yes" />
+      <Payload SourceFile="$(var.BAFunctionsDll)" bal:BAFunctions="yes" />
+    </BootstrapperApplication>
+    <Chain>
+      <ExePackage Id="DotNetRuntime" DisplayName="Microsoft .NET 10"
+                  SourceFile="$(var.RuntimeInstaller)" DownloadUrl="$(var.RuntimeUrl)"
+                  Compressed="no" PerMachine="yes" Permanent="yes" Vital="yes"
+                  DetectCondition="RuntimeVersion"
+                  InstallArguments="/install /quiet /norestart" />
+      <?if $(var.HasWinApp) = 1 ?>
+      <ExePackage Id="SharedWindowsAppRuntime" DisplayName="Windows App Runtime"
+                  SourceFile="$(var.WindowsAppRuntimeInstaller)" DownloadUrl="$(var.WindowsAppRuntimeUrl)"
+                  Compressed="no" PerMachine="yes" Permanent="yes" Vital="yes"
+                  DetectCondition="VibeWareWinAppState = 1" InstallCondition="VibeWareWinAppState = 0 AND VibeWareWinAppConsent = 1"
+                  InstallArguments="--quiet" />
+      <?endif?>
+      <?if $(var.HasPython) = 1 ?>
+      <ExePackage Id="SharedPython" DisplayName="Python"
+                  SourceFile="$(var.PythonInstaller)" DownloadUrl="$(var.PythonUrl)"
+                  Compressed="no" PerMachine="yes" Permanent="yes" Vital="yes"
+                  DetectCondition="VibeWarePythonState = 1" InstallCondition="VibeWarePythonState = 0 AND VibeWarePythonConsent = 1"
+                  InstallArguments="/quiet InstallAllUsers=1 PrependPath=1 Include_test=0" />
+      <?endif?>
+      <MsiPackage Id="Product" SourceFile="$(var.MsiPath)" Visible="no" Vital="yes" />
+    </Chain>
+  </Bundle>
+</Wix>

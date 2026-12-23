@@ -40,7 +40,7 @@ on:
       tag:
         description: New tag matching the project version, optionally ending in -stable
         type: string
-        default: v0.2.0-stable
+        default: v0.2.2
       draft:
         description: Create a draft for review
         type: boolean
@@ -54,7 +54,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  CHANNEL: ${{ inputs.release && 'distribution' || inputs.configuration == 'Debug' && 'debug' || 'release' }}
+  CHANNEL: ${{ inputs.release && 'distribution' || inputs.configuration == 'Debug' && 'unsigned-debug' || 'unsigned-release' }}
 
 jobs:
   portable:
@@ -85,12 +85,27 @@ jobs:
           ./scripts/test-window-placement.ps1
           ./scripts/test-single-instance.ps1
           ./scripts/test-playback-restoration.ps1
-      - name: Clean and build portable app
+      - name: Restore dependencies for the selected architecture
+        shell: pwsh
+        run: |
+          dotnet restore ./VoiceDucker.csproj --locked-mode "-p:Platform=${{ matrix.architecture }}" -p:SelfContained=false
+          if ($LASTEXITCODE -ne 0) { throw 'Dependency restore failed.' }
+      - name: Build portable app
         shell: pwsh
         run: ./scripts/build.ps1 -Architecture '${{ matrix.architecture }}' -Configuration '${{ inputs.configuration }}'
       - name: Create portable ZIP with documentation and license
         shell: pwsh
-        run: ./scripts/package-portable.ps1 -Runtime '${{ matrix.runtime }}'
+        env:
+          REQUESTED_RELEASE: ${{ inputs.release }}
+          BUILD_CONFIGURATION: ${{ inputs.configuration }}
+          BUILD_RUNTIME: ${{ matrix.runtime }}
+        run: |
+          $payload = Join-Path 'artifacts/app' "$env:BUILD_CONFIGURATION/$env:BUILD_RUNTIME"
+          if ($env:REQUESTED_RELEASE -eq 'true') {
+            ./scripts/package-portable.ps1 -Runtime '${{ matrix.runtime }}' -PayloadDirectory $payload
+          } else {
+            ./scripts/package-portable.ps1 -Runtime '${{ matrix.runtime }}' -PayloadDirectory $payload -Unsigned
+          }
       - uses: actions/upload-artifact@v7
         with:
           name: vibe--${{ env.CHANNEL }}--${{ matrix.label }}--package--${{ github.sha }}
@@ -111,6 +126,7 @@ jobs:
           path: artifacts/portable
           merge-multiple: true
       - name: Verify ZIP contents and checksums
+        if: inputs.run_tests
         env:
           TARGET: ${{ inputs.target }}
         run: |

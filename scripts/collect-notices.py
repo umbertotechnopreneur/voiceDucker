@@ -24,6 +24,7 @@ parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--mode', choices=['nuget', 'cargo'], required=True)
 parser.add_argument('--output', type=Path, required=True)
 parser.add_argument('--target')
+parser.add_argument('--runtime-config', type=Path)
 args = parser.parse_args()
 root = Path(__file__).resolve().parents[1]
 args.output.mkdir(parents=True, exist_ok=True)
@@ -54,6 +55,17 @@ else:
             metadata = next(item for item in document.getroot() if item.tag.endswith('metadata'))
             fields = {item.tag.rsplit('}', 1)[-1]: item.text or '' for item in metadata}
             records.append((name, version, fields.get('license') or fields.get('licenseUrl') or 'See supplied license files', fields.get('projectUrl', ''), directory))
+
+    if args.target:
+        runtime_config = args.runtime_config or root / 'artifacts' / 'app' / args.target / 'VoiceDucker.runtimeconfig.json'
+        # Framework-dependent builds declare prerequisites, while only self-contained
+        # builds include the .NET runtime in the distribution.
+        runtime = json.loads(runtime_config.read_text())['runtimeOptions'].get('includedFrameworks', [])
+        for framework in runtime:
+            if framework['name'] == 'Microsoft.NETCore.App':
+                name = 'Microsoft.NETCore.App.Runtime.' + args.target
+                version = framework['version']
+                records.append((name, version, 'MIT', 'https://github.com/dotnet/runtime', cache / name.lower() / version))
 
 index = ['# Dependency notices', '', 'Generated from the locked, restored package metadata. This inventory can include build-time components; it does not mean every listed package is embedded in the executable.', '', 'Project code remains MIT licensed. Dependencies retain their own licenses.', '', '| Dependency | Declared license | Source |', '| --- | --- | --- |']
 for name, version, license_name, url, directory in sorted(records):

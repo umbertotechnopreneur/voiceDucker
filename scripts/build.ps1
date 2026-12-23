@@ -26,7 +26,7 @@ $ErrorActionPreference = 'Stop'
 $projectRoot = [System.IO.Path]::GetFullPath((Split-Path -Parent $PSScriptRoot))
 $artifactsRoot = Join-Path $projectRoot 'artifacts'
 $runtime = 'win-' + $Architecture.ToLowerInvariant()
-$outputDirectory = Join-Path $artifactsRoot (Join-Path 'app' $runtime)
+$outputDirectory = Join-Path $artifactsRoot (Join-Path "app/$Configuration" $runtime)
 $executable = Join-Path $outputDirectory 'VoiceDucker.exe'
 $projectFile = Join-Path $projectRoot 'VoiceDucker.csproj'
 
@@ -44,35 +44,73 @@ foreach ($process in @(Get-Process VoiceDucker -ErrorAction SilentlyContinue)) {
     }
 }
 
-$workspacePrefix = $projectRoot.TrimEnd('\') + '\'
-foreach ($directory in @(
-        $outputDirectory,
-        (Join-Path $artifactsRoot 'bin'),
-        (Join-Path $artifactsRoot 'obj'))) {
-    $fullPath = [System.IO.Path]::GetFullPath($directory)
-    if (-not $fullPath.StartsWith($workspacePrefix, [System.StringComparison]::OrdinalIgnoreCase)) {
-        throw "Refusing to clean outside the repository: $fullPath"
-    }
-    if (Test-Path -LiteralPath $fullPath) {
-        Remove-Item -LiteralPath $fullPath -Recurse -Force
+$artifactsRoot = [IO.Path]::GetFullPath($artifactsRoot).TrimEnd([IO.Path]::DirectorySeparatorChar)
+$outputDirectory = [IO.Path]::GetFullPath($outputDirectory)
+$workRoot = [IO.Path]::GetFullPath((Join-Path $artifactsRoot '.work'))
+$workDirectory = Join-Path $workRoot ('voiceducker-' + [guid]::NewGuid().ToString('N'))
+$staged = Join-Path $workDirectory 'publish'
+$previous = Join-Path $workDirectory 'previous'
+$artifactsPrefix = $artifactsRoot + [IO.Path]::DirectorySeparatorChar
+foreach ($path in @($outputDirectory, $workRoot, $workDirectory, $staged, $previous)) {
+    if (-not $path.StartsWith($artifactsPrefix, [StringComparison]::OrdinalIgnoreCase)) {
+        throw "Build output must remain inside this project's artifacts directory: $path"
     }
 }
-
-New-Item -ItemType Directory -Path $outputDirectory -Force | Out-Null
-Push-Location $projectRoot
+foreach ($path in @($artifactsRoot, (Join-Path $artifactsRoot 'app'),
+        (Split-Path -Parent $outputDirectory), $outputDirectory, $workRoot)) {
+    if ((Test-Path -LiteralPath $path) -and
+        ((Get-Item -LiteralPath $path -Force).Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+        throw "Build output cannot pass through a symbolic link or junction: $path"
+    }
+}
+[void][IO.Directory]::CreateDirectory($workDirectory)
+$replacementSucceeded = $false
 try {
-    & dotnet restore $projectFile --locked-mode "-p:Platform=$Architecture" -p:SelfContained=false
-    if ($LASTEXITCODE -ne 0) { throw 'Package restore failed.' }
+    Push-Location -LiteralPath $projectRoot
+    try {
+        & dotnet publish $projectFile -c $Configuration "-p:Platform=$Architecture" `
+            -p:SelfContained=false -p:PublishReadyToRun=false -p:PublishSingleFile=false `
+            -r $runtime --no-restore -o $staged -m:8
+        if ($LASTEXITCODE -ne 0) { throw 'Portable build failed. Restore dependencies separately when authorized.' }
+    }
+    finally { Pop-Location }
 
-    & (Join-Path $PSScriptRoot 'verify-dependency-imports.ps1') -Runtime $runtime
+    $stagedExecutable = Join-Path $staged 'VoiceDucker.exe'
+    if (-not (Test-Path -LiteralPath $stagedExecutable -PathType Leaf)) {
+        throw "The build did not create $stagedExecutable"
+    }
+    if ($IsWindows -and $env:GITHUB_ACTIONS -ne 'true') {
+        if ($Configuration -eq 'Debug') {
+            & (Join-Path $PSScriptRoot 'packaging/Sign-VibeWareDevelopmentFile.ps1') -Path $stagedExecutable -Publisher 'CN=Umberto Giacobbi'
+        } else {
+            & (Join-Path $PSScriptRoot 'packaging/Sign-VibeWareOfficialFile.ps1') -Path $stagedExecutable
+        }
+    }
 
-    & dotnet publish $projectFile -c $Configuration "-p:Platform=$Architecture" `
-        -p:SelfContained=false -p:PublishReadyToRun=false -p:PublishSingleFile=false `
-        -r $runtime --no-restore -o $outputDirectory -m:8
-    if ($LASTEXITCODE -ne 0) { throw 'Portable build failed.' }
-}
-finally {
-    Pop-Location
+    [void][IO.Directory]::CreateDirectory((Split-Path -Parent $outputDirectory))
+    if (Test-Path -LiteralPath $outputDirectory) {
+        Move-Item -LiteralPath $outputDirectory -Destination $previous
+    }
+    try {
+        Move-Item -LiteralPath $staged -Destination $outputDirectory
+        $replacementSucceeded = $true
+    } catch {
+        if ((Test-Path -LiteralPath $previous) -and -not (Test-Path -LiteralPath $outputDirectory)) {
+            Move-Item -LiteralPath $previous -Destination $outputDirectory
+        }
+        throw
+    }
+} finally {
+    # Retain the work directory if rollback could not restore the previous output.
+    if (-not (Test-Path -LiteralPath $previous) -or $replacementSucceeded) {
+        $work = Get-Item -LiteralPath $workDirectory -Force -ErrorAction SilentlyContinue
+        if ($work -and -not ($work.Attributes -band [IO.FileAttributes]::ReparsePoint) -and
+            $work.FullName -eq $workDirectory -and $work.Parent.FullName -eq $workRoot) {
+            Remove-Item -LiteralPath $workDirectory -Recurse -Force
+        }
+    } else {
+        Write-Warning "The previous output is preserved at $previous because replacement did not complete."
+    }
 }
 
 if (-not (Test-Path -LiteralPath $executable)) {

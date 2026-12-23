@@ -12,6 +12,7 @@
  * VBWR E */
 
 using Microsoft.UI.Xaml;
+using System.Reflection;
 using System.Runtime.InteropServices;
 
 namespace VoiceDucker;
@@ -26,6 +27,9 @@ public partial class App : Application
     private SingleInstanceService? _singleInstance;
     private MainWindow? _window;
     private MemoryGuard? _memoryGuard;
+    private static Serilog.Core.Logger? _diagnostics;
+    internal const string DiagnosticsId = "VoiceDucker";
+    internal static Serilog.ILogger Diagnostics => _diagnostics ?? Serilog.Log.Logger;
 
     #endregion
 
@@ -86,9 +90,20 @@ public partial class App : Application
             return;
         }
 
+        var reporting = new Tools.Widgets.WidgetErrorReporting("voiceducker");
+        _diagnostics = Tools.Widgets.VibeWareDiagnostics.CreateLogger(DiagnosticsId);
+        Diagnostics.Information("VoiceDucker started. Version {Version}", ReadDisplayVersion());
+        UnhandledException += (_, error) =>
+        {
+            if (!error.Handled)
+                reporting.CaptureFatal("ui.unhandled", error.Exception);
+            Diagnostics.Error("Unhandled application error {ErrorType} ({HResult})",
+                error.Exception.GetType().Name, error.Exception.HResult);
+        };
         _window = new MainWindow();
         _window.Closed += (_, _) =>
         {
+            reporting.Dispose();
             _memoryGuard?.Dispose();
             _memoryGuard = null;
             _window = null;
@@ -99,6 +114,9 @@ public partial class App : Application
             finally
             {
                 _singleInstance = null;
+                Diagnostics.Information("VoiceDucker closed.");
+                _diagnostics?.Dispose();
+                _diagnostics = null;
                 Exit();
             }
         };
@@ -117,19 +135,34 @@ public partial class App : Application
         _window.Activate();
     }
 
-    /// <summary>Reads the package version, or the assembly version for portable builds.</summary>
+    /// <summary>Uses the app's build metadata for both portable and packaged editions.</summary>
     internal static string ReadDisplayVersion()
     {
+        var assembly = typeof(App).Assembly;
+        var version = assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;
+        return version?.Split('+')[0] ?? assembly.GetName().Version?.ToString(3) ?? "unknown";
+    }
+
+    /// <summary>Reads the separate MSIX version only for a process with package identity.</summary>
+    internal static string? ReadPackageVersion()
+    {
+        const int insufficientBuffer = 122;
+        uint length = 0;
+        if (GetCurrentPackageFullName(ref length, IntPtr.Zero) != insufficientBuffer) return null;
         try
         {
             var version = Windows.ApplicationModel.Package.Current.Id.Version;
             return $"{version.Major}.{version.Minor}.{version.Build}.{version.Revision}";
         }
-        catch (InvalidOperationException)
+        catch (Exception error) when (error is InvalidOperationException or COMException)
         {
-            return typeof(App).Assembly.GetName().Version?.ToString(3) ?? "unknown";
+            return null;
         }
     }
+
+    /// <summary>Probes the package-name buffer size without reading the package name.</summary>
+    [DllImport("kernel32.dll", ExactSpelling = true)]
+    private static extern int GetCurrentPackageFullName(ref uint length, IntPtr buffer);
 
     /// <summary>
     /// Finds a top-level window by class and title for the existing-instance lookup.

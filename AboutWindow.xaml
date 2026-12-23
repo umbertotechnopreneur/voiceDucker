@@ -22,66 +22,144 @@ VBWR E -->
     <Window.SystemBackdrop>
         <DesktopAcrylicBackdrop />
     </Window.SystemBackdrop>
-    <ScrollViewer VerticalScrollBarVisibility="Auto">
-        <StackPanel x:Name="AboutPanel" Padding="22" Spacing="14">
-            <Grid Height="200" HorizontalAlignment="Center" Width="200">
-                <Image Source="Assets/about-banner.png" Stretch="UniformToFill" />
-            </Grid>
-            <StackPanel HorizontalAlignment="Center" Spacing="3">
-                <TextBlock Text="VOICEDUCKER" FontFamily="Consolas" FontSize="22"
-                           FontWeight="Bold" HorizontalAlignment="Center" />
-                <TextBlock x:Name="VersionText" Text="Version" Opacity="0.65"
-                           HorizontalAlignment="Center" />
-            </StackPanel>
-            <TextBlock Text="Focus on your voice. Let your audio step back." TextWrapping="Wrap" TextAlignment="Center" />
-            <Border Background="#263B50" RequestedTheme="Dark" CornerRadius="10" Padding="14">
-                <StackPanel Spacing="9">
-                    <TextBlock Text="This is VibeWare" FontWeight="SemiBold" />
-                    <TextBlock Text="I created VoiceDucker with AI assistance. I define the purpose, guide the implementation, and take responsibility for checking functionality, performance, and security."
-                               TextWrapping="Wrap" FontSize="12" />
-                    <TextBlock Text="VibeWare is my initiative for building useful software openly with AI. To learn what VibeWare means and why I created it, read the manifesto."
-                               TextWrapping="Wrap" FontSize="12" />
-                    <HyperlinkButton NavigateUri="https://umbertogiacobbi.biz/vibeware/manifesto"
-                                     Padding="0" AutomationProperties.Name="Read the VibeWare manifesto">
-                        <StackPanel Orientation="Horizontal" Spacing="7">
-                            <FontIcon Glyph="&#xE8A5;" FontFamily="Segoe Fluent Icons" FontSize="14" />
-                            <TextBlock Text="Read the VibeWare manifesto" />
+    <Grid x:Name="AboutPanel" RowDefinitions="*,Auto">
+        <VisualStateManager.VisualStateGroups>
+            <VisualStateGroup x:Name="Layouts">
+                <VisualState x:Name="Wide">
+                    <VisualState.StateTriggers>
+                        <AdaptiveTrigger MinWindowWidth="680" />
+                    </VisualState.StateTriggers>
+                </VisualState>
+                <VisualState x:Name="Narrow">
+                    <VisualState.StateTriggers>
+                        <AdaptiveTrigger MinWindowWidth="0" />
+                    </VisualState.StateTriggers>
+                    <VisualState.Setters>
+                        <Setter Target="SupportColumn.Width" Value="0" />
+                        <Setter Target="SupportPane.(Grid.Column)" Value="0" />
+                        <Setter Target="SupportPane.(Grid.Row)" Value="1" />
+                        <Setter Target="SupportPane.BorderThickness" Value="0,1,0,0" />
+                        <Setter Target="SiteLinks.(Grid.Column)" Value="0" />
+                        <Setter Target="SiteLinks.(Grid.Row)" Value="1" />
+                        <Setter Target="SiteLinks.(Grid.ColumnSpan)" Value="3" />
+                        <Setter Target="ManifestoCaption.Visibility" Value="Collapsed" />
+                    </VisualState.Setters>
+                </VisualState>
+            </VisualStateGroup>
+        </VisualStateManager.VisualStateGroups>
+
+        <ScrollViewer HorizontalContentAlignment="Stretch" HorizontalScrollBarVisibility="Disabled"
+                      HorizontalScrollMode="Disabled" VerticalScrollBarVisibility="Auto">
+            <Grid RowDefinitions="Auto,Auto">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="6*" />
+                    <ColumnDefinition x:Name="SupportColumn" Width="5*" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Padding="24" Spacing="14">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16">
+                        <Border Width="80" Height="80" CornerRadius="8" VerticalAlignment="Center">
+                            <Border.Background>
+                                <ImageBrush ImageSource="ms-appx:///Assets/about-banner.png" Stretch="Uniform" />
+                            </Border.Background>
+                        </Border>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="3">
+                            <TextBlock Text="VoiceDucker" FontWeight="SemiBold" FontSize="26"
+                                       TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level1" />
+                            <TextBlock x:Name="VersionText" IsTextSelectionEnabled="True" TextWrapping="Wrap" />
+                            <Button x:Name="CopyVersionButton" Click="CopyVersion_Click" Content="Copy version"
+                                    AutomationProperties.AutomationId="AboutCopyVersion" AutomationProperties.Name="Copy app version" />
+                            <TextBlock x:Name="CopyStatus" AutomationProperties.LiveSetting="Polite" TextWrapping="Wrap"
+                                       Visibility="Collapsed" IsTextSelectionEnabled="True" />
                         </StackPanel>
-                    </HyperlinkButton>
+                    </Grid>
+                    <TextBlock Text="I built VoiceDucker to lower music when I speak and bring it back when I pause."
+                               FontSize="15" TextWrapping="Wrap" />
+                    <TextBlock Text="Umberto Giacobbi" TextWrapping="Wrap" FontWeight="SemiBold" />
+                    <StackPanel Spacing="5">
+                        <TextBlock Text="This is VibeWare" FontSize="16" FontWeight="SemiBold"
+                                   AutomationProperties.HeadingLevel="Level2" TextWrapping="Wrap" />
+                        <TextBlock Text="I guide the AI-assisted development of VoiceDucker and take responsibility for how it works."
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                        <HyperlinkButton NavigateUri="https://github.com/umbertotechnopreneur/VoiceDucker"
+                                         Padding="0,4" AutomationProperties.Name="VoiceDucker on GitHub">
+                            <TextBlock Text="VoiceDucker on GitHub" TextWrapping="Wrap" FontSize="13" />
+                        </HyperlinkButton>
+                        <HyperlinkButton Grid.Column="1" NavigateUri="https://github.com/umbertotechnopreneur/VibeWare"
+                                         Padding="0,4" AutomationProperties.Name="VibeWare on GitHub">
+                            <TextBlock Text="VibeWare on GitHub" TextWrapping="Wrap" FontSize="13" />
+                        </HyperlinkButton>
+                    </Grid>
+                    <HyperlinkButton NavigateUri="https://github.com/umbertotechnopreneur/VoiceDucker/blob/main/LICENSE"
+                                     Content="MIT license" Padding="0,4" />
                 </StackPanel>
-            </Border>
-            <StackPanel Spacing="4" HorizontalAlignment="Center">
-                <HyperlinkButton NavigateUri="https://github.com/umbertotechnopreneur/VoiceDucker" Padding="0" FontSize="11"
-                                 HorizontalAlignment="Center"
-                                 AutomationProperties.Name="VoiceDucker on GitHub">
-                    <StackPanel Orientation="Horizontal" Spacing="5">
-                        <PathIcon Width="13" Height="13" Data="M6.766 11.328c-2.063-.25-3.516-1.734-3.516-3.656 0-.781.281-1.625.75-2.188-.203-.515-.172-1.609.063-2.062.625-.078 1.468.25 1.968.703.594-.187 1.219-.281 1.985-.281.765 0 1.39.094 1.953.265.484-.437 1.344-.765 1.969-.687.218.422.25 1.515.046 2.047.5.593.766 1.39.766 2.203 0 1.922-1.453 3.375-3.547 3.64.531.344.89 1.094.89 1.954v1.625c0 .468.391.734.86.547C13.781 14.359 16 11.53 16 8.03 16 3.61 12.406 0 7.984 0 3.563 0 0 3.61 0 8.031a7.88 7.88 0 0 0 5.172 7.422c.422.156.828-.125.828-.547v-1.25c-.219.094-.5.156-.75.156-1.031 0-1.64-.562-2.078-1.609-.172-.422-.36-.672-.719-.719-.187-.015-.25-.093-.25-.187 0-.188.313-.328.625-.328.453 0 .844.281 1.25.86.313.452.64.655 1.031.655s.641-.14 1-.5c.266-.265.47-.5.657-.656" />
-                        <TextBlock Text="VoiceDucker on GitHub" />
+
+                <Border x:Name="SupportPane" Grid.Column="1" Padding="24" BorderThickness="1,0,0,0"
+                        BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
+                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}">
+                    <StackPanel Spacing="12">
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                            <FontIcon Glyph="&#xE9D9;" FontFamily="Segoe Fluent Icons" FontSize="22"
+                                      Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                                      AutomationProperties.AccessibilityView="Raw" />
+                            <TextBlock Grid.Column="1" FontSize="18" FontWeight="SemiBold"
+                                       Text="Support diagnostics" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
+                        </Grid>
+                        <TextBlock Text="Preview the files and a sample from each filtered log before saving up to seven days of diagnostics. No audio is included."
+                                   TextWrapping="Wrap" />
+                        <Button x:Name="PreviewButton" Click="PrepareDiagnostics" HorizontalAlignment="Stretch"
+                                Content="Preview logs" />
+                        <TextBlock x:Name="PreviewText" TextWrapping="Wrap" IsTextSelectionEnabled="True"
+                                   FontSize="12" Visibility="Collapsed" AutomationProperties.Name="Filtered log samples" />
+                        <Button x:Name="CreateZipButton" Click="PrepareDiagnostics" HorizontalAlignment="Stretch" IsEnabled="False"
+                                AutomationProperties.Name="Create log ZIP and show it in File Explorer">
+                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                                <FontIcon Glyph="&#xE8B7;" FontFamily="Segoe Fluent Icons" FontSize="16" />
+                                <TextBlock Grid.Column="1" Text="Create log ZIP" TextWrapping="Wrap" />
+                            </Grid>
+                        </Button>
+                        <Button x:Name="EmailDiagnosticsButton" Click="PrepareDiagnostics" HorizontalAlignment="Stretch" IsEnabled="False"
+                                AutomationProperties.Name="Open email draft">
+                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                                <FontIcon Glyph="&#xE715;" FontFamily="Segoe Fluent Icons" FontSize="16" />
+                                <TextBlock Grid.Column="1" Text="Open email draft…" TextWrapping="Wrap" />
+                            </Grid>
+                        </Button>
+                        <TextBlock Text="Review the ZIP before sharing. The ZIP is not sent automatically."
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                        <TextBlock x:Name="DiagnosticsStatus" TextWrapping="Wrap" IsTextSelectionEnabled="True"
+                                   AutomationProperties.LiveSetting="Polite" Visibility="Collapsed" />
                     </StackPanel>
-                </HyperlinkButton>
-                <HyperlinkButton NavigateUri="https://github.com/umbertotechnopreneur/VibeWare" Padding="0" FontSize="11"
-                                 HorizontalAlignment="Center"
-                                 AutomationProperties.Name="VibeWare on GitHub">
-                    <StackPanel Orientation="Horizontal" Spacing="5">
-                        <PathIcon Width="13" Height="13" Data="M6.766 11.328c-2.063-.25-3.516-1.734-3.516-3.656 0-.781.281-1.625.75-2.188-.203-.515-.172-1.609.063-2.062.625-.078 1.468.25 1.968.703.594-.187 1.219-.281 1.985-.281.765 0 1.39.094 1.953.265.484-.437 1.344-.765 1.969-.687.218.422.25 1.515.046 2.047.5.593.766 1.39.766 2.203 0 1.922-1.453 3.375-3.547 3.64.531.344.89 1.094.89 1.954v1.625c0 .468.391.734.86.547C13.781 14.359 16 11.53 16 8.03 16 3.61 12.406 0 7.984 0 3.563 0 0 3.61 0 8.031a7.88 7.88 0 0 0 5.172 7.422c.422.156.828-.125.828-.547v-1.25c-.219.094-.5.156-.75.156-1.031 0-1.64-.562-2.078-1.609-.172-.422-.36-.672-.719-.719-.187-.015-.25-.093-.25-.187 0-.188.313-.328.625-.328.453 0 .844.281 1.25.86.313.452.64.655 1.031.655s.641-.14 1-.5c.266-.265.47-.5.657-.656" />
-                        <TextBlock Text="VibeWare on GitHub" />
+                </Border>
+            </Grid>
+        </ScrollViewer>
+
+        <Grid Grid.Row="1" BorderThickness="0,1,0,0" BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
+              ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto" Padding="20,10" ColumnSpacing="10">
+            <HyperlinkButton NavigateUri="https://umbertogiacobbi.biz/vibeware/manifesto" Padding="4"
+                             AutomationProperties.Name="Read the VibeWare manifesto" ToolTipService.ToolTip="Read the VibeWare manifesto">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Image Source="ms-appx:///Assets/vibeware-logo.png" Width="50" Height="50" Stretch="Uniform" />
+                    <StackPanel x:Name="ManifestoCaption" VerticalAlignment="Center">
+                        <TextBlock Text="VibeWare" FontWeight="SemiBold" />
+                        <TextBlock Text="Manifesto" FontSize="12" />
                     </StackPanel>
-                </HyperlinkButton>
-                <HyperlinkButton NavigateUri="https://umbertogiacobbi.biz" Padding="0" FontSize="11"
-                                 HorizontalAlignment="Center"
-                                 AutomationProperties.Name="umbertogiacobbi.biz">
-                    <StackPanel Orientation="Horizontal" Spacing="5">
-                        <FontIcon Glyph="&#xE774;" FontFamily="Segoe Fluent Icons" FontSize="13" />
-                        <TextBlock Text="umbertogiacobbi.biz" />
-                    </StackPanel>
-                </HyperlinkButton>
+                </StackPanel>
+            </HyperlinkButton>
+            <StackPanel x:Name="SiteLinks" Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Center">
+                <HyperlinkButton Content="umbertogiacobbi.biz" NavigateUri="https://umbertogiacobbi.biz"
+                                 HorizontalAlignment="Center" Padding="4,2" />
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="8">
+                    <HyperlinkButton Content="Terms" NavigateUri="https://umbertogiacobbi.biz/terms/" Padding="4,2" />
+                    <HyperlinkButton Content="Privacy" NavigateUri="https://umbertogiacobbi.biz/privacy/" Padding="4,2" />
+                </StackPanel>
             </StackPanel>
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="8">
-                <HyperlinkButton Content="Terms" NavigateUri="https://umbertogiacobbi.biz/terms/" Padding="0" FontSize="12" />
-                <TextBlock Text="·" VerticalAlignment="Center" />
-                <HyperlinkButton Content="Privacy" NavigateUri="https://umbertogiacobbi.biz/privacy/" Padding="0" FontSize="12" />
-            </StackPanel>
-            <Button Content="Close" HorizontalAlignment="Right" Click="Close_Click" />
-        </StackPanel>
-    </ScrollViewer>
+            <Button Grid.Column="2" Content="Close" Style="{StaticResource AccentButtonStyle}" MinWidth="96" VerticalAlignment="Center" Click="Close_Click">
+                <Button.KeyboardAccelerators>
+                    <KeyboardAccelerator Key="Escape" />
+                </Button.KeyboardAccelerators>
+            </Button>
+        </Grid>
+    </Grid>
 </Window>

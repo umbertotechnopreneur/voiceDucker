@@ -1,0 +1,14 @@
+VoiceDucker Windows prerequisites
+
+VoiceDucker uses shared Microsoft runtimes; neither is included with the app.
+Install both separately for the architecture of the VoiceDucker package:
+
+* Microsoft .NET Runtime 10.x:
+  https://dotnet.microsoft.com/en-us/download/dotnet/10.0
+* Windows App Runtime 2.x:
+  https://learn.microsoft.com/en-us/windows/apps/windows-app-sdk/downloads/
+
+Use the x64 runtime installers for VoiceDucker x64 and ARM64 installers for
+VoiceDucker ARM64. The application is built against Windows App SDK 2.5.1;
+older 2.x runtimes may not support all features. Then install or launch
+VoiceDucker again.

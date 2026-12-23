@@ -17,7 +17,7 @@ VBWR E -->
     <TargetFramework>net10.0-windows10.0.26100.0</TargetFramework>
     <TargetPlatformMinVersion>10.0.22000.0</TargetPlatformMinVersion>
     <RootNamespace>VoiceDucker</RootNamespace>
-    <Version>0.2.0</Version>
+    <Version>0.2.2</Version>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon Condition="Exists('Assets\AppIcon.ico')">Assets\AppIcon.ico</ApplicationIcon>
     <Platforms>x64;ARM64</Platforms>
@@ -25,14 +25,14 @@ VBWR E -->
     <PublishProfile Condition="Exists('Properties\PublishProfiles\win-$(Platform).pubxml')">win-$(Platform).pubxml</PublishProfile>
     <UseWinUI>true</UseWinUI>
     <WindowsPackageType>None</WindowsPackageType>
-    <SelfContained>false</SelfContained>
-    <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+    <WindowsAppSDKSelfContained>false</WindowsAppSDKSelfContained>
     <GenerateAppxPackageOnBuild>false</GenerateAppxPackageOnBuild>
     <WinUISDKReferences>false</WinUISDKReferences>
     <EnableMsixTooling>true</EnableMsixTooling>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <RollForward>LatestMinor</RollForward>
   </PropertyGroup>
 
   <ItemGroup>
@@ -63,6 +63,14 @@ VBWR E -->
     <AppxManifest Include="$(VoiceDuckerStoreManifest)" />
   </ItemGroup>
 
+  <!-- Keep the shared runtime requirement independent of the SDK patch used to build. -->
+  <Target Name="SetSharedCoreRuntimeFloor" BeforeTargets="GenerateBuildRuntimeConfigurationFiles"
+          Condition="'$(SelfContained)' != 'true'">
+    <ItemGroup>
+      <RuntimeFramework Update="Microsoft.NETCore.App" Version="10.0.0" />
+    </ItemGroup>
+  </Target>
+
   <!--
     Defining the "Msix" ProjectCapability here allows the Single-project MSIX Packaging
     Tools extension to be activated for this project even if the Windows App SDK Nuget
@@ -81,9 +89,13 @@ VBWR E -->
     <PropertyGroup> above to opt out.
   -->
   <ItemGroup>
+    <!-- Require a shared .NET 10 runtime, allowing any compatible 10.x release. -->
+    <FrameworkReference Update="Microsoft.NETCore.App" RuntimeFrameworkVersion="10.0.0" />
     <PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.28000.2705" />
     <PackageReference Include="Microsoft.WindowsAppSDK" Version="2.5.1" />
     <PackageReference Include="Microsoft.Windows.SDK.BuildTools.WinApp" Version="0.7.1" />
+    <PackageReference Include="Serilog" Version="4.4.0" />
+    <PackageReference Include="Serilog.Sinks.File" Version="7.0.0" />
     <PackageReference Include="NAudio.Wasapi" Version="2.2.1" />
     <PackageReference Include="System.Drawing.Common" Version="10.0.10" />
   </ItemGroup>
@@ -104,4 +116,9 @@ VBWR E -->
     <PublishTrimmed Condition="'$(Configuration)' == 'Debug'">False</PublishTrimmed>
     <PublishTrimmed Condition="'$(Configuration)' != 'Debug'">False</PublishTrimmed>
   </PropertyGroup>
+  <PropertyGroup>
+    <SentryCredentialTarget>VibeWare/Production/Sentry/voiceducker</SentryCredentialTarget>
+    <SentryDsnEnvironment>VOICEDUCKER_SENTRY_DSN</SentryDsnEnvironment>
+  </PropertyGroup>
+  <Import Project="scripts/SentryBuild.targets" />
 </Project>

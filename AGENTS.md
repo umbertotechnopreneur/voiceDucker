@@ -19,8 +19,9 @@
 This is Umberto Giacobbi's MIT-licensed utility, part of the VibeWare initiative,
 for lowering playing audio sessions
 while the user's communications microphone is above a signal threshold. Keep it
-small and understandable. Do not add speech transcription, recording, telemetry,
-network calls or startup registration without a request.
+small and understandable. The existing crash reporter is documented in the README.
+Do not add speech transcription, recording, additional telemetry, network calls
+or startup registration without a request.
 
 ## Platform and ownership
 
@@ -74,14 +75,11 @@ network calls or startup registration without a request.
   a visible vertical scrollbar. Keep the footer at the bottom when content fits.
   Right-align the VibeWare text and Manifesto link.
   Keep About, Terms and Privacy centered on the bottom row; do not hide or fade them.
-- When the owner requests an installer, build the updated MSIX and announce the
-  planned app stop/restart before executing it. Forced termination is authorized
-  for this deployment workflow without another confirmation. Install the package
-  and verify its version and deployment status without UI tests. Preserve saved
-  settings and restart the app according to the saved **Enable microphone on
-  startup** preference as announced. Do not perform additional validation
-  restarts. An explicit request to compile only or
-  skip installation takes precedence.
+- When the owner requests an installer, announce any planned app stop or restart.
+  Obtain explicit authorization before installing or reinstalling software. Preserve
+  saved settings, and follow the saved **Enable microphone on startup** preference
+  when an authorized installation includes launching the app. Build, installation,
+  interactive audio checks and other validation require their own requested scope.
 
 ## Shared publication interface
 

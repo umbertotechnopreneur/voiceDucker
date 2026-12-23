@@ -1,11 +1,6 @@
 # VoiceDucker
 
-> **File name** `README.md`<br>
-> **Full path** [GitHub copy](https://github.com/umbertotechnopreneur/VoiceDucker/blob/main/README.md) (filesystem path not applicable to the online edition)<br>
-> **Path relative to the VoiceDucker repository root** `README.md`
-
-
-[![Windows build status](https://github.com/umbertotechnopreneur/VoiceDucker/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/umbertotechnopreneur/VoiceDucker/actions/workflows/build.yml)
+[![VoiceDucker CI](https://github.com/umbertotechnopreneur/VoiceDucker/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/umbertotechnopreneur/VoiceDucker/actions/workflows/build.yml)
 ![Platform: Windows 11](https://img.shields.io/badge/platform-Windows_11-0078D4)
 [![License: MIT](https://img.shields.io/badge/license-MIT-2EA44F)](LICENSE)
 
@@ -16,6 +11,10 @@ It can lower browser videos and other Windows apps too.
 
 Useful for AI chats, Zoom or Teams calls, and demos or streams with
 OBS Studio, Microsoft Clipchamp, or similar tools.
+
+## Built with care
+
+I want an audio utility that respects your computer and your choices. I review third-party dependencies and their sources, pay attention to memory and performance, and keep microphone use under your control. The documented checks and protections are specific to this project.
 
 ## A small personal note
 
@@ -38,8 +37,9 @@ too, that's a good enough reason for me.
 > audio ducking, and volume restoration. I'll give you all the support I can.
 >
 > **VoiceDucker currently runs on Windows only.** macOS and Linux would need
-> ports. If you'd like to help with that work and
-> eventually be a guinea pig there too, you're very welcome!
+> ports. **macOS is unsupported:** I do not have a Mac to develop and test it.
+> A contributor who can maintain native microphone detection and per-app volume
+> control would be very welcome, along with testers once a port is available.
 >
 > [Open an issue](https://github.com/umbertotechnopreneur/VoiceDucker/issues)
 > and tell me which platform you have and what worked or failed.
@@ -63,18 +63,23 @@ See the [release notes](docs/releases/0.2.0.md) for details.
 
 ## Start here
 
-1. On **Windows 11**, download a ZIP from [GitHub Releases](https://github.com/umbertotechnopreneur/VoiceDucker/releases).
+Existing downloads are available on [GitHub Releases](https://github.com/umbertotechnopreneur/VoiceDucker/releases). To run the current source:
+
+1. Follow the [build guide](docs/DEVELOPMENT.md) on **Windows 11**.
    Choose **x64** for most PCs, or **ARM64** for Windows on ARM.
-2. Framework-dependent ZIPs use the shared **Microsoft .NET Runtime 10 for Windows** (`Microsoft.NETCore.App`).
-   If you already have a compatible runtime matching the ZIP architecture, you can use the ZIP immediately.
-   Otherwise, install the matching **x64** or **Arm64** runtime from [Microsoft](https://dotnet.microsoft.com/en-us/download/dotnet/10.0).
-3. Extract the whole ZIP. Open `VoiceDucker.exe`. Keep the files together.
-4. Play some music. Press **Enable**.
-5. Speak. The music gets quieter. Pause, and it slowly comes back.
+2. Open the resulting `VoiceDucker.exe`. Keep its files together.
+3. Play some music. Press **Enable**.
+4. Speak. The music gets quieter. Pause, and it slowly comes back.
 
 Press **Disable** to stop. The microphone starts **off** unless you explicitly
 turn on **Enable microphone on startup**.
-The ZIP needs no installer; it is unsigned, so Windows may show a security prompt.
+The MSI and portable ZIP require two separately installed, shared Windows runtimes for the package architecture: [Microsoft .NET Runtime 10.x](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) and [Windows App Runtime 2.x](https://learn.microsoft.com/en-us/windows/apps/windows-app-sdk/downloads/). Choose the x64 or ARM64 installer matching the application package. Extract the entire ZIP before running the app. The Windows App SDK version used to build the application is 2.5.1; older 2.x runtimes may not support all features.
+
+For a signed local MSIX, run the supplied PowerShell 7 setup script from the package folder. Keep `WindowsDotNetRuntime.ps1` beside it. Setup checks the .NET runtime version and architecture before installing VoiceDucker.
+
+```powershell
+pwsh -NoProfile -File ./Install-VoiceDuckerMsix.ps1 -PackagePath ./<package>.msix
+```
 
 ## Choose which apps get quieter
 
@@ -166,6 +171,13 @@ playback volume snapshot and normal license checks.
 VoiceDucker reacts to microphone sound, not words. Opening a browser alone does
 not lower audio. There are no recordings, transcription, or audio uploads.
 
+By default, VoiceDucker sends a report to Sentry for an unhandled crash. The
+report includes the application version, operating system, architecture, error
+type, operation, and stack method and module names; it does not include audio or
+the exception message. Sentry receives the request and may see its source IP
+address. Set `VIBEWARE_ERROR_REPORTING=off` before launching the app to turn off
+crash reporting.
+
 For OBS or Clipchamp, make a short test recording first. VoiceDucker lowers
 Windows playback; your recording's sound depends on its audio sources.
 
@@ -222,6 +234,8 @@ because another monitoring tick occurred.
 
 ## For developers
 
+[Sentry build configuration](docs/sentry-build.md)
+
 [Build and debug](docs/DEVELOPMENT.md) · [Package and release](docs/RELEASING.md)
 
 The Microsoft Store edition uses the Store-managed 30-day trial and a one-time
@@ -230,12 +244,6 @@ does not automatically charge you. Store license status and expiration govern
 access; the app stops monitoring and restores audio it still owns if access ends.
 Local development packages and the MIT portable distribution do not use Store
 licensing. This does not change the source license.
-
-## A note on security
-
-I care about what goes into this project. Before I add a third-party library or prebuilt binary, including files supplied without source code, I scan the downloaded package, its extracted files and any dependencies with Microsoft Windows Defender. I keep new imports aside until the scan finishes without detections.
-
-If a scan cannot finish or flags something, I leave the import out. Scan results are checked during import and are not retained as reports or histories.
 
 ---
 
@@ -253,11 +261,7 @@ To learn what VibeWare means and why I created it, read the [VibeWare manifesto]
 
 <p align="right">
   <a href="https://umbertogiacobbi.biz/vibeware/manifesto">
-    <img src="https://raw.githubusercontent.com/umbertotechnopreneur/VibeWare/main/Branding/vibeware-logo.png" alt="VibeWare floppy logo" width="160">
+    <img src="Assets/vibeware-logo.png" alt="VibeWare floppy logo — read the manifesto" width="160">
   </a><br>
-  <em>Human Intent, AI Execution, Plenty of Token</em>
+  <em>Human intent, AI execution, and plenty of tokens</em>
 </p>
-
-> **File name** `README.md`<br>
-> **Full path** [GitHub copy](https://github.com/umbertotechnopreneur/VoiceDucker/blob/main/README.md) (filesystem path not applicable to the online edition)<br>
-> **Path relative to the VoiceDucker repository root** `README.md`

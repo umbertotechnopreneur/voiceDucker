@@ -1,71 +1,53 @@
 # Releasing VoiceDucker
 
-> **File name** `RELEASING.md`<br>
-> **Full path** [GitHub copy](https://github.com/umbertotechnopreneur/VoiceDucker/blob/main/docs/RELEASING.md) (filesystem path not applicable to the online edition)<br>
-> **Path relative to the VoiceDucker repository root** `docs/RELEASING.md`
-
-
 The current public portable version is **0.2.0**, with tag **v0.2.0-stable**.
 The older 1.0.x values were development/MSIX build numbers. Do not install this
 portable release as a downgrade over an existing development MSIX.
 
 ## Build and package
 
-On Windows with the .NET 10 SDK and Windows SDK tools:
+On Windows with the .NET 10 SDK, Windows SDK tools and Python, run these commands
+from the repository root, after the owner approves any needed dependency installation:
 
 ```powershell
+dotnet restore VoiceDucker.csproj --locked-mode -p:Platform=x64 -p:SelfContained=false
 pwsh -NoProfile -File scripts/build.ps1 -Architecture x64 -Configuration Release
+# Supply existing WiX, the Netfx/UI extension DLLs and the signed x64 prerequisite detector.
+pwsh -NoProfile -File scripts/package-msi.ps1 -WixPath $wixPath -WixExtensions $wixExtensions -PrerequisiteActionDll $signedPrerequisiteDll -SkipSetup
 pwsh -NoProfile -File scripts/package-portable.ps1 -Runtime win-x64
+dotnet restore VoiceDucker.csproj --locked-mode -p:Platform=ARM64 -p:SelfContained=false
 pwsh -NoProfile -File scripts/build.ps1 -Architecture ARM64 -Configuration Release
 pwsh -NoProfile -File scripts/package-portable.ps1 -Runtime win-arm64
 ```
 
+The release MSI command requires the official signing certificate, existing WiX
+extension DLLs and a separately built, signed prerequisite detector. A local
+development MSI can use `-Channel Local -SkipSetup` and the shared development
+certificate. No WiX extensions are installed automatically. `-SkipSetup` creates
+the MSI without the setup bootstrapper; the release bootstrapper additionally
+needs existing WiX extension DLLs, its WiX SDK and official prerequisite installers.
+For a local Debug ZIP, use `scripts/package-portable.ps1 -Channel Local` after
+building Debug; it uses the shared development certificate and a separate output
+directory. Release packages use the official certificate.
 Do not pass `-Run` to prepare a release. Existing running applications are not
-stopped. ZIPs include VoiceDucker, its Windows App SDK and audio libraries, the README,
-MIT license, screenshot and dependency notices. The packager opens each ZIP and checks
-the shared .NET framework declaration, the CPU architecture of the app and WinUI,
-the application files and the absence of bundled .NET runtime binaries.
-Keep the files together when extracting. Packaging refuses to overwrite an existing ZIP.
+stopped. ZIPs include the app, README, MIT license,
+screenshot and notices copied from restored NuGet dependencies. Keep each ZIP's
+companion files together. Packaging refuses to overwrite an existing ZIP.
 
 ## GitHub
 
-Run **Portable Windows ZIPs** manually and choose a target and configuration.
-The default builds a Debug ZIP for Windows x64. Choose `all` only to build both
-architectures. Enable `run_tests` only after owner authorization.
+The manually dispatched repository workflow builds the selected portable ZIPs. Non-publication workflow artifacts are marked unsigned; release publication requires separate owner authorization and an available official signing certificate. The standalone MSI script uses the packaging helpers in this repository. Both formats require matching shared .NET and Windows App Runtime installations. The current source version is 0.2.2; prepare its release notes before any release.
 
-For an authorized release, run from `main` with `target=all`,
-`configuration=Release`, `release=true`, the matching new `tag`, and
-`draft=true`. Review both ZIPs and publish the draft after approval.
-Actions retains the latest verified ZIP for each selected target,
-configuration and branch until its normal artifact expiry.
-
-Builds compare dependency archive hashes with the pins in
-`docs/dependency-imports.json`. Before pinning a new or changed import, stage its
-official archive and extracted files and complete a targeted Defender scan.
-The catalog records the source and archive hash. Scan results are checked during
-the import and then discarded.
 Builds and tests never launch antivirus scans or scan generated application files.
-Release dependency verification reports identify the reused evidence; they are not
-new malware scans or a guarantee that the application is secure.
-A build, a passing archive check, and an interactive audio check are separate
-facts. ARM64 runtime behavior needs an ARM64 machine.
-
-Release notes for a framework-dependent build identify the shared **Microsoft .NET Runtime 10 for Windows**
-(`Microsoft.NETCore.App`) and both supported ZIP architectures, x64 and Arm64. Users with the matching
-runtime can extract and run the ZIP immediately. Others can install the matching runtime separately
-from [Microsoft](https://dotnet.microsoft.com/en-us/download/dotnet/10.0).
-The release workflow adds this requirement when it creates a new release.
+A build and an interactive audio check are separate facts. ARM64 runtime behavior
+needs an ARM64 machine.
 
 Existing tags and release assets are never replaced by the workflow.
-The release has no telemetry, signing certificate, or public MSIX package.
+Unhandled crashes are reported to Sentry by default, as described in the README.
+Local Windows packages are signed with the owner's official certificate; there
+is no public MSIX package.
 
 ## Microsoft Store preparation
-
-The framework-dependent Windows MSIX also requires Microsoft .NET Runtime 10
-(`Microsoft.NETCore.App`) matching the package architecture, x64 or Arm64.
-Install the matching runtime separately from [Microsoft](https://dotnet.microsoft.com/en-us/download/dotnet/10.0).
-For a local deployment, `scripts/package-msix.ps1 -Install` checks that prerequisite before building
-or replacing an installed package.
 
 The reserved Store identity is in `Properties/StoreIdentity.json`. Build an unsigned
 upload package with `pwsh -NoProfile -File scripts/package-msix.ps1 -Store -Architecture x64`
@@ -121,7 +103,7 @@ Windows x64 and ARM64 installers use `InstallerType: zip`,
 `NestedInstallerType: portable`, and `NestedInstallerFiles` pointing to
 `VoiceDucker.exe`. Set `ArchiveBinariesDependOnPath: true` and omit
 `PortableCommandAlias`: the .NET app host must run from its installation folder
-to find `VoiceDucker.dll` and its Windows App SDK and other application libraries. WinGet adds that folder to
+to find `VoiceDucker.dll` and the companion runtimes. WinGet adds that folder to
 PATH; the launch command is `VoiceDucker.exe` in a newly opened terminal.
 Minimum Windows version:
 `10.0.22000.0`. Do not hash a separately rebuilt ZIP: use the published bytes.
@@ -136,15 +118,10 @@ can be available first; review timing is outside the maintainer's control.
 
 For a `Validation-Defender-Error`, inspect the attached validation artifacts
 before changing release binaries. A failed signature update or scan operation
-is different from a named threat detection. Scan the exact published ZIPs and
-their extracted contents with Defender, preserve the results, and report them
-on the submission. Request a fresh Microsoft validation if the detection cannot
-be reproduced. Test installation and launch from a different working directory
-in Windows Sandbox; keep microphone input disabled during this packaging check.
+is different from a named threat detection. Report the relevant findings on the
+submission and request a fresh Microsoft validation when appropriate. Test
+installation and launch from a different working directory in Windows Sandbox;
+keep microphone input disabled during this packaging check.
 
 References: [submission](https://learn.microsoft.com/en-us/windows/package-manager/package/repository)
 and [archive manifest schema](https://github.com/microsoft/winget-pkgs/blob/master/doc/manifest/schema/1.12.0/installer.md).
-
-> **File name** `RELEASING.md`<br>
-> **Full path** [GitHub copy](https://github.com/umbertotechnopreneur/VoiceDucker/blob/main/docs/RELEASING.md) (filesystem path not applicable to the online edition)<br>
-> **Path relative to the VoiceDucker repository root** `docs/RELEASING.md`

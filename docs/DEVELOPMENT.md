@@ -1,5 +1,7 @@
 # Build and debug VoiceDucker
 
+Run the commands below from the VoiceDucker repository root.
+
 ## Open it in Visual Studio
 
 Use Windows 11, the .NET 10 SDK selected by `global.json`, and Visual Studio
@@ -24,7 +26,7 @@ Run from the repository folder:
 pwsh -NoProfile -File scripts/build.ps1 -Architecture x64 -Configuration Debug -Run
 ```
 
-The app is at `artifacts/app/win-x64/VoiceDucker.exe`. Omit `-Run` to build only.
+The Debug app is at `artifacts/app/Debug/win-x64/VoiceDucker.exe`. Release output uses `artifacts/app/Release/win-x64/`. Omit `-Run` to build only. Restore missing dependencies separately after owner authorization; the build does not restore them automatically.
 
 ## Find the code
 
@@ -167,11 +169,11 @@ that an older process has already forgotten.
 
 ## Install a local MSIX
 
-Use a trusted code-signing certificate with a private key and subject `CN=VibeWare`
-in `Cert:\CurrentUser\My`. Replace `<thumbprint>` with its thumbprint:
+Use the shared VibeWare development certificate registered for the current Windows account.
+The local package uses publisher `CN=Umberto Giacobbi` and selects the registered certificate.
 
 ```powershell
-pwsh -NoProfile -File scripts/package-msix.ps1 -Architecture x64 -Configuration Debug -CertificateThumbprint <thumbprint> -Install
+pwsh -NoProfile -File scripts/package-msix.ps1 -Architecture x64 -Configuration Debug -Install
 ```
 
 This builds Debug, stops the running app and installs the MSIX. Omit
