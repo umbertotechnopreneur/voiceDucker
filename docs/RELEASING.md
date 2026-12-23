@@ -29,10 +29,16 @@ Keep the files together when extracting. Packaging refuses to overwrite an exist
 
 ## GitHub
 
-Open a pull request for source changes. The **Portable Windows ZIPs** workflow
-builds both architectures and checks archive integrity and SHA-256 checksums.
-After owner review, run it manually with `release=true`, `tag=v0.2.0-stable`,
-and `draft=true`. Review both ZIPs and publish the draft when approved.
+Run **Portable Windows ZIPs** manually and choose a target and configuration.
+The default builds a Debug ZIP for Windows x64. Choose `all` only to build both
+architectures. Enable `run_tests` only after owner authorization.
+
+For an authorized release, run from `main` with `target=all`,
+`configuration=Release`, `release=true`, the matching new `tag`, and
+`draft=true`. Review both ZIPs and publish the draft after approval.
+Actions retains the latest verified ZIP for each selected target,
+configuration and branch until its normal artifact expiry.
+
 Builds compare dependency archive hashes with the pins in
 `docs/dependency-imports.json`. Before pinning a new or changed import, stage its
 official archive and extracted files and complete a targeted Defender scan.

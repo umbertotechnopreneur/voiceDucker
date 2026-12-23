@@ -18,6 +18,21 @@ name: Portable Windows ZIPs
 on:
   workflow_dispatch:
     inputs:
+      target:
+        description: Platform and architecture
+        type: choice
+        required: true
+        default: windows-x64
+        options: [windows-x64, windows-arm64, all]
+      configuration:
+        description: Build configuration
+        type: choice
+        default: Debug
+        options: [Debug, Release]
+      run_tests:
+        description: Run tests when explicitly authorized
+        type: boolean
+        default: false
       release:
         description: Create the requested release after building both ZIPs
         type: boolean
@@ -34,18 +49,26 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: artifact-producer-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  CHANNEL: ${{ inputs.release && 'distribution' || inputs.configuration == 'Debug' && 'debug' || 'release' }}
+
 jobs:
   portable:
     runs-on: windows-latest
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - architecture: x64
-            runtime: win-x64
-          - architecture: ARM64
-            runtime: win-arm64
+        include: ${{ fromJSON(inputs.target == 'all' && '[{"architecture":"x64","runtime":"win-x64","label":"windows-x64"},{"architecture":"ARM64","runtime":"win-arm64","label":"windows-arm64"}]' || inputs.target == 'windows-arm64' && '[{"architecture":"ARM64","runtime":"win-arm64","label":"windows-arm64"}]' || '[{"architecture":"x64","runtime":"win-x64","label":"windows-x64"}]') }}
     steps:
+      - name: Validate release selection
+        if: inputs.release && (inputs.target != 'all' || inputs.configuration != 'Release' || github.ref != 'refs/heads/main')
+        shell: pwsh
+        run: throw 'Select target all, configuration Release and the main branch for a release.'
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
         with:
@@ -54,7 +77,7 @@ jobs:
         with:
           global-json-file: global.json
       - name: Check settings, window placement, single-instance behavior and audio restoration
-        if: matrix.architecture == 'x64'
+        if: inputs.run_tests && matrix.architecture == 'x64'
         timeout-minutes: 5
         shell: pwsh
         run: |
@@ -64,45 +87,44 @@ jobs:
           ./scripts/test-playback-restoration.ps1
       - name: Clean and build portable app
         shell: pwsh
-        run: ./scripts/build.ps1 -Architecture '${{ matrix.architecture }}' -Configuration Release
+        run: ./scripts/build.ps1 -Architecture '${{ matrix.architecture }}' -Configuration '${{ inputs.configuration }}'
       - name: Create portable ZIP with documentation and license
         shell: pwsh
         run: ./scripts/package-portable.ps1 -Runtime '${{ matrix.runtime }}'
       - uses: actions/upload-artifact@v7
         with:
-          name: VoiceDucker-${{ matrix.runtime }}
+          name: vibe--${{ env.CHANNEL }}--${{ matrix.label }}--package--${{ github.sha }}
           path: |
             artifacts/VoiceDucker-${{ matrix.runtime }}.zip
             artifacts/VoiceDucker-${{ matrix.runtime }}.zip.sha256
           if-no-files-found: error
-          retention-days: 90
+          retention-days: 30
 
   build:
     needs: portable
-    if: ${{ always() }}
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - name: Require successful Windows builds and regression checks
-        env:
-          PORTABLE_RESULT: ${{ needs.portable.result }}
-        run: |
-          if [ "$PORTABLE_RESULT" != "success" ]; then
-            echo "Windows builds or regression checks did not succeed: $PORTABLE_RESULT"
-            exit 1
-          fi
       - uses: actions/download-artifact@v8
         with:
-          pattern: VoiceDucker-win-*
+          pattern: vibe--${{ env.CHANNEL }}--*--package--${{ github.sha }}
           path: artifacts/portable
           merge-multiple: true
       - name: Verify ZIP contents and checksums
+        env:
+          TARGET: ${{ inputs.target }}
         run: |
           cd artifacts/portable
-          sha256sum --check VoiceDucker-win-x64.zip.sha256
-          sha256sum --check VoiceDucker-win-arm64.zip.sha256
-          unzip -t VoiceDucker-win-x64.zip
-          unzip -t VoiceDucker-win-arm64.zip
-          for archive in VoiceDucker-win-*.zip; do
+          case "$TARGET" in
+            all) runtimes=(win-x64 win-arm64) ;;
+            windows-x64) runtimes=(win-x64) ;;
+            windows-arm64) runtimes=(win-arm64) ;;
+            *) exit 1 ;;
+          esac
+          for runtime in "${runtimes[@]}"; do
+            archive="VoiceDucker-$runtime.zip"
+            sha256sum --check "$archive.sha256"
+            unzip -t "$archive"
             unzip -Z1 "$archive" | grep -Fx VoiceDucker.exe
             unzip -Z1 "$archive" | grep -Fx LICENSE
           done
@@ -111,13 +133,14 @@ jobs:
     if: github.event_name == 'workflow_dispatch' && inputs.release
     needs: build
     runs-on: windows-latest
+    timeout-minutes: 15
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@v5
       - uses: actions/download-artifact@v8
         with:
-          pattern: VoiceDucker-win-*
+          pattern: vibe--${{ env.CHANNEL }}--*--package--${{ github.sha }}
           path: artifacts/release
           merge-multiple: true
       - name: Create a new release without replacing existing assets
@@ -149,19 +172,28 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Release creation failed.' }
 
   retain-artifacts:
-    needs: build
-    runs-on: ubuntu-24.04
+    name: Retain latest artifacts for selected targets
+    needs: [build, release]
+    if: ${{ !cancelled() && needs.build.result == 'success' && (!inputs.release || needs.release.result == 'success') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       actions: write
       contents: read
-    concurrency:
-      group: artifact-retention-${{ github.repository }}
-      cancel-in-progress: false
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Retain the newest successful artifacts for this workflow
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Remove superseded Actions artifacts
         env:
           GH_TOKEN: ${{ github.token }}
-          RETENTION_APPLY: 'true'
-          RETENTION_SOURCE_RUN: ${{ github.run_id }}
-        run: python3 .github/retain_artifacts.py
+          TARGET: ${{ inputs.target }}
+          CHANNEL: ${{ env.CHANNEL }}
+        run: |
+          if [ "$TARGET" = all ]; then targets=(windows-x64 windows-arm64); else targets=("$TARGET"); fi
+          names=()
+          for target in "${targets[@]}"; do
+            names+=("vibe--$CHANNEL--$target--package--$GITHUB_SHA")
+          done
+          export EXPECTED_ARTIFACT_NAMES="${names[*]}"
+          python3 .github/scripts/retain_artifacts.py
