@@ -140,7 +140,7 @@ def add_installer_ui(root, *, payload, executable, output, home_url, logo, archi
             "VibeWareMissingRuntime": {"Runtime": (28, 97, 312, 25), "RuntimeMissing": (28, 130, 312, 30), "ProductLink": (20, 199, 190, 17), "Close": (293, 196, 60, 20)},
             "VibeWareProgress": {"Runtime": (20, 94, 330, 24), "RuntimeInstalled": (20, 94, 330, 24), "ProductLink": (20, 180, 190, 17), "Status": (20, 125, 330, 16), "Progress": (20, 150, 330, 10), "Divider": (0, 189, 370, 0), "Cancel": (293, 196, 60, 20)},
             "VibeWareInstalled": {"Details": (20, 121, 330, 30), "Launch": (20, 160, 330, 20), "Divider": (0, 189, 370, 0), "Finish": (293, 196, 60, 20)},
-            "VibeWareMaintenance": {"RepairHelp": (26, 116, 142, 32), "Repair": (26, 151, 72, 18), "RemoveHelp": (200, 116, 142, 32), "Remove": (200, 151, 72, 18), "Cancel": (293, 196, 60, 20)},
+            "VibeWareMaintenance": {"RepairHelp": (50, 116, 118, 35), "Repair": (50, 151, 72, 18), "RemoveHelp": (224, 116, 118, 35), "Remove": (224, 151, 72, 18), "Cancel": (293, 196, 60, 20)},
             "VibeWareConfirm": {"ConfirmText": (20, 108, 330, 35), "Confirm": (220, 196, 65, 20), "Cancel": (293, 196, 60, 20)},
         }
         pages = dict(zip(layouts, page_names))
@@ -158,6 +158,10 @@ def add_installer_ui(root, *, payload, executable, output, home_url, logo, archi
                     dialog.remove(control)
             art = ET.Element(WIX + "Control", Id="Banner", Type="Bitmap", X="0", Y="0", Width="370", Height="230", Text="VoiceDucker" + pages[name], TabSkip="no")
             dialog.insert(0, art)
+            if name == "VibeWareMaintenance":
+                cancel = dialog.find(f"{WIX}Control[@Id='Cancel']")
+                dialog.remove(cancel)
+                dialog.insert(1, cancel)
             heading = dialog.find(f"{WIX}Control[@Id='Heading']")
             heading_text = "Manage [ProductName]" if name in ("VibeWareMaintenance", "VibeWareConfirm") else "Install [ProductName]"
             heading.attrib.update({"X": "82", "Y": "14", "Width": "272", "Height": "23", "Transparent": "yes", "Text": r"{\VibeWareInstallerHeading}" + heading_text})
@@ -166,8 +170,8 @@ def add_installer_ui(root, *, payload, executable, output, home_url, logo, archi
             if name == "VibeWareReady":
                 ET.SubElement(dialog, WIX + "Control", Id="ReadyHeading", Type="Text", X="20", Y="92", Width="330", Height="24", Transparent="yes", NoPrefix="yes", Text=r"{\VoiceDuckerBodyHeading}Ready to install VoiceDucker")
             if name == "VibeWareMaintenance":
-                for control_id, x, caption in (("RepairHeading", "26", "Repair"), ("RemoveHeading", "200", "Uninstall")):
-                    ET.SubElement(dialog, WIX + "Control", Id=control_id, Type="Text", X=x, Y="94", Width="142", Height="20", Transparent="yes", NoPrefix="yes", Text=r"{\VoiceDuckerBodyHeading}" + caption)
+                for control_id, x, caption in (("RepairHeading", "50", "Repair"), ("RemoveHeading", "224", "Uninstall")):
+                    ET.SubElement(dialog, WIX + "Control", Id=control_id, Type="Text", X=x, Y="94", Width="118", Height="20", Transparent="yes", NoPrefix="yes", Text=r"{\VoiceDuckerBodyHeading}" + caption)
                 ET.SubElement(dialog, WIX + "Control", Id="ProductLink", Type="Hyperlink", X="20", Y="199", Width="190", Height="17", Text='<a href="[ARPURLINFOABOUT]">Visit the official VoiceDucker page</a>')
             for control_id, coordinates in layout.items():
                 control = dialog.find(f"{WIX}Control[@Id='{control_id}']")

@@ -25,8 +25,23 @@ try {
                     try {
                         $graphics.FillRectangle($repair, 72, 352, 640, 325)
                         $graphics.FillRectangle($remove, 768, 352, 640, 325)
+                        $iconFont = [Drawing.Font]::new('Segoe MDL2 Assets', 64, [Drawing.FontStyle]::Regular, [Drawing.GraphicsUnit]::Pixel)
+                        $repairInk = [Drawing.SolidBrush]::new([Drawing.Color]::FromArgb(20, 47, 80))
+                        $removeInk = [Drawing.SolidBrush]::new([Drawing.Color]::FromArgb(132, 35, 34))
+                        try {
+                            $graphics.DrawString([string][char]0xE90F, $iconFont, $repairInk, 90, 385)
+                            $graphics.DrawString([string][char]0xE74D, $iconFont, $removeInk, 786, 385)
+                        } finally { $iconFont.Dispose(); $repairInk.Dispose(); $removeInk.Dispose() }
                     } finally { $repair.Dispose(); $remove.Dispose() }
                 }
+                # Native MSI hyperlinks use the standard button-face background.
+                # A full footer avoids an isolated gray rectangle behind the link.
+                $footer = [Drawing.SolidBrush]::new([Drawing.Color]::FromArgb(240, 240, 240))
+                $divider = [Drawing.Pen]::new([Drawing.Color]::FromArgb(208, 208, 208), 2)
+                try {
+                    $graphics.FillRectangle($footer, 0, 760, 1480, 160)
+                    $graphics.DrawLine($divider, 0, 760, 1480, 760)
+                } finally { $footer.Dispose(); $divider.Dispose() }
             } finally { $graphics.Dispose() }
             $image.Save($path, [Drawing.Imaging.ImageFormat]::Bmp)
         } finally { $image.Dispose() }

@@ -97,10 +97,35 @@ if ($requireDotNet) { $requireDotNet.SetAttribute('Condition', 'NOT (REMOVE = "A
 $missing = $uiXml.SelectSingleNode('//w:Dialog[@Id="VibeWareMissingRuntime"]', $uiNamespace)
 $show = $uiXml.SelectSingleNode('//w:Show[@Dialog="VibeWareMissingRuntime"]', $uiNamespace)
 if (!$missing -or !$show) { throw 'The shared missing-prerequisite dialog is required.' }
-$missing.SelectSingleNode('w:Control[@Id="Runtime"]', $uiNamespace).SetAttribute('Text', '{\VibeWareInstallerFont}Something this app needs is missing or could not be checked.')
-$missing.SelectSingleNode('w:Control[@Id="RuntimeMissing"]', $uiNamespace).SetAttribute('Text', '{\VibeWareInstallerFont}Open the setup program to continue.')
+$runtime = $missing.SelectSingleNode('w:Control[@Id="Runtime"]', $uiNamespace)
+$detail = $missing.SelectSingleNode('w:Control[@Id="RuntimeMissing"]', $uiNamespace)
+$detectionError = '(VIBEWARE_WINAPP_STATUS = "UNKNOWN" OR VIBEWARE_WINAPP_STATUS = "CONFLICT" OR (VibeWareDotNetResult <> "0" AND VibeWareDotNetResult <> "12289" AND VibeWareDotNetResult <> "12290"))'
+$runtime.SetAttribute('Text', '{\VibeWareInstallerHeading}Microsoft components are needed')
+$runtime.SetAttribute('Hidden', 'yes')
+$runtime.SetAttribute('ShowCondition', "NOT $detectionError")
+$error = $runtime.CloneNode($true)
+$error.SetAttribute('Id', 'RuntimeCheckError')
+$error.SetAttribute('Text', '{\VibeWareInstallerHeading}Could not check a component')
+$error.SetAttribute('ShowCondition', $detectionError)
+[void]$missing.AppendChild($error)
+$detail.SetAttribute('Text', '{\VibeWareInstallerFont}Download the missing components, then open setup again.')
+$detail.SetAttribute('Hidden', 'yes')
+$detail.SetAttribute('ShowCondition', "NOT $detectionError")
+$errorHelp = $detail.CloneNode($true)
+$errorHelp.SetAttribute('Id', 'RuntimeCheckHelp')
+$errorHelp.SetAttribute('Text', '{\VibeWareInstallerFont}Close setup and try again. Contact support if the problem continues.')
+$errorHelp.SetAttribute('ShowCondition', $detectionError)
+[void]$missing.AppendChild($errorHelp)
 $runtimeLink = $missing.SelectSingleNode('w:Control[@Id="RuntimeLink"]', $uiNamespace)
 if ($runtimeLink) { [void]$missing.RemoveChild($runtimeLink) }
+$dotNetLink = $uiXml.CreateElement('Control', $uri)
+foreach ($entry in @{ Id='DotNetDownload'; Type='Hyperlink'; X='28'; Y='164'; Width='312'; Height='15'; Hidden='yes'; ShowCondition='VibeWareDotNetResult = "12289" OR VibeWareDotNetResult = "12290"'; Text='<a href="https://dotnet.microsoft.com/en-us/download/dotnet/10.0/runtime">Download .NET 10 for Windows</a>' }.GetEnumerator()) { $dotNetLink.SetAttribute($entry.Key, $entry.Value) }
+$dotNetLink.SetAttribute('ShowCondition', '(VibeWareDotNetResult = "12289" OR VibeWareDotNetResult = "12290") AND NOT ' + $detectionError)
+[void]$missing.AppendChild($dotNetLink)
+$winAppLink = $uiXml.CreateElement('Control', $uri)
+foreach ($entry in @{ Id='WindowsRuntimeDownload'; Type='Hyperlink'; X='28'; Y='180'; Width='312'; Height='15'; Hidden='yes'; ShowCondition='VIBEWARE_WINAPP_STATUS = "MISSING"'; Text='<a href="https://learn.microsoft.com/en-us/windows/apps/windows-app-sdk/downloads/">Download Windows App Runtime</a>' }.GetEnumerator()) { $winAppLink.SetAttribute($entry.Key, $entry.Value) }
+$winAppLink.SetAttribute('ShowCondition', 'VIBEWARE_WINAPP_STATUS = "MISSING" AND NOT ' + $detectionError)
+[void]$missing.AppendChild($winAppLink)
 $condition = 'UILevel = 5 AND NOT Installed AND NOT (REMOVE = "ALL") AND (NOT (VibeWareDotNetResult = "0") OR NOT (VIBEWARE_WINAPP_STATUS = "PRESENT")'
 if ($PythonVersion) { $condition += ' OR NOT (VIBEWARE_PYTHON_STATUS = "PRESENT")' }
 $show.SetAttribute('Condition', $condition + ')')
@@ -121,8 +146,12 @@ $translations = @(
     @('VibeWareReady','ReadyHeading','{\VoiceDuckerBodyHeading}È tutto pronto per installare VoiceDucker'),
     @('VibeWareReady','ProductLink','{\VibeWareInstallerFont}<a href="[ARPURLINFOABOUT]">Visita la pagina ufficiale di [ProductName]</a>'),
     @('VibeWareReady','Install','Installa'), @('VibeWareReady','Cancel','Annulla'),
-    @('VibeWareMissingRuntime','Runtime','{\VibeWareInstallerFont}Un componente necessario manca oppure non è stato possibile verificarlo.'),
-    @('VibeWareMissingRuntime','RuntimeMissing','{\VibeWareInstallerFont}Apri il programma di installazione per continuare.'),
+    @('VibeWareMissingRuntime','Runtime','{\VibeWareInstallerHeading}Servono componenti Microsoft'),
+    @('VibeWareMissingRuntime','RuntimeMissing','{\VibeWareInstallerFont}Scarica i componenti mancanti e riapri il programma.'),
+    @('VibeWareMissingRuntime','RuntimeCheckError','{\VibeWareInstallerHeading}Non riesco a verificare un componente'),
+    @('VibeWareMissingRuntime','RuntimeCheckHelp','{\VibeWareInstallerFont}Chiudi e riprova. Se il problema continua, contatta l''assistenza.'),
+    @('VibeWareMissingRuntime','DotNetDownload','<a href="https://dotnet.microsoft.com/it-it/download/dotnet/10.0/runtime">Scarica .NET 10 per Windows</a>'),
+    @('VibeWareMissingRuntime','WindowsRuntimeDownload','<a href="https://learn.microsoft.com/it-it/windows/apps/windows-app-sdk/downloads/">Scarica Windows App Runtime</a>'),
     @('VibeWareMissingRuntime','ProductLink','{\VibeWareInstallerFont}<a href="[ARPURLINFOABOUT]">Visita la pagina ufficiale di [ProductName]</a>'),
     @('VibeWareMissingRuntime','Close','Chiudi'),
     @('VibeWareProgress','Status','{\VibeWareInstallerFont}Preparazione in corso…'),
