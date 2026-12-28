@@ -23,16 +23,16 @@
         </Page>
         <Page Name="Loading">
             <ImageControl X="20" Y="16" Width="96" Height="96" ImageFile="logo.png" />
-            <Label X="128" Y="25" Width="470" Height="42" FontId="4" DisablePrefix="yes">#(loc.Title)</Label>
-            <Label X="128" Y="74" Width="470" Height="32" FontId="5" DisablePrefix="yes">#(loc.VibeWareTagline)</Label>
+            <Label X="128" Y="25" Width="320" Height="42" FontId="4" DisablePrefix="yes">#(loc.Title)</Label>
+            <Label X="128" Y="74" Width="320" Height="32" FontId="5" DisablePrefix="yes">#(loc.VibeWareTagline)</Label>
             <Label X="24" Y="165" Width="-24" Height="30" FontId="3" DisablePrefix="yes">#(loc.VibeWareChecking)</Label>
             <Progressbar Name="VibeWareLoadingProgress" X="24" Y="205" Width="-24" Height="16" HexStyle="00000008" />
             <Label X="24" Y="139" Width="-24" Height="30" FontId="2" DisablePrefix="yes" Visible="no" Name="CheckingForUpdatesLabel" />
         </Page>
         <Page Name="Install">
             <ImageControl X="20" Y="16" Width="96" Height="96" ImageFile="logo.png" />
-            <Label X="128" Y="25" Width="470" Height="42" FontId="4" DisablePrefix="yes">#(loc.Title)</Label>
-            <Label X="128" Y="74" Width="470" Height="32" FontId="5" DisablePrefix="yes">#(loc.VibeWareTagline)</Label>
+            <Label X="128" Y="25" Width="320" Height="42" FontId="4" DisablePrefix="yes">#(loc.VibeWareInstallTitle)</Label>
+            <Label X="128" Y="74" Width="320" Height="32" FontId="5" DisablePrefix="yes">#(loc.VibeWareTagline)</Label>
             <Label X="24" Y="137" Width="-24" Height="32" FontId="2" DisablePrefix="yes">#(loc.InstallHeader)</Label>
             <Label X="24" Y="180" Width="-24" Height="35" FontId="3" DisablePrefix="yes" VisibleCondition="RuntimeVersion AND VibeWareWinAppState = 1 AND VibeWarePythonState = 1">#(loc.VibeWareReady)</Label>
             <Checkbox Name="VibeWareDotNetConsent" X="24" Y="174" Width="-24" Height="35" FontId="3" TabStop="yes" VisibleCondition="NOT RuntimeVersion">#(loc.VibeWareDotNetConsent)</Checkbox>
@@ -76,8 +76,8 @@
         </Page>
         <Page Name="Progress">
             <ImageControl X="20" Y="16" Width="96" Height="96" ImageFile="logo.png" />
-            <Label X="128" Y="25" Width="470" Height="42" FontId="4" DisablePrefix="yes">#(loc.Title)</Label>
-            <Label X="128" Y="74" Width="470" Height="32" FontId="5" DisablePrefix="yes">#(loc.VibeWareTagline)</Label>
+            <Label X="128" Y="25" Width="320" Height="42" FontId="4" DisablePrefix="yes">#(loc.Title)</Label>
+            <Label X="128" Y="74" Width="320" Height="32" FontId="5" DisablePrefix="yes">#(loc.VibeWareTagline)</Label>
             <Label X="24" Y="142" Width="-11" Height="30" FontId="2" DisablePrefix="yes">#(loc.ProgressHeader)</Label>
             <Label X="24" Y="196" Width="70" Height="17" FontId="3" DisablePrefix="yes">#(loc.ProgressLabel)</Label>
             <Label Name="OverallProgressPackageText" X="98" Y="196" Width="-11" Height="17" FontId="3" DisablePrefix="yes">#(loc.OverallProgressPackageText)</Label>
@@ -86,8 +86,8 @@
         </Page>
         <Page Name="Modify">
             <ImageControl X="20" Y="16" Width="96" Height="96" ImageFile="logo.png" />
-            <Label X="128" Y="25" Width="470" Height="42" FontId="4" DisablePrefix="yes">#(loc.Title)</Label>
-            <Label X="128" Y="74" Width="470" Height="32" FontId="5" DisablePrefix="yes">#(loc.VibeWareTagline)</Label>
+            <Label X="128" Y="25" Width="320" Height="42" FontId="4" DisablePrefix="yes">#(loc.VibeWareManageTitle)</Label>
+            <Label X="128" Y="74" Width="320" Height="32" FontId="5" DisablePrefix="yes">#(loc.VibeWareTagline)</Label>
             <Label X="24" Y="139" Width="-24" Height="30" FontId="2" DisablePrefix="yes">#(loc.ModifyHeader)</Label>
             <Checkbox Name="VibeWareModifyDotNetConsent" X="24" Y="177" Width="-24" Height="33" FontId="3" TabStop="yes" VisibleCondition="NOT RuntimeVersion">#(loc.VibeWareDotNetConsent)</Checkbox>
             <Checkbox Name="VibeWareModifyWinAppConsent" X="24" Y="214" Width="-24" Height="33" FontId="3" TabStop="yes" VisibleCondition="VibeWareRequireWinApp = 1 AND VibeWareWinAppState = 0">#(loc.VibeWareWinAppConsent)</Checkbox>
@@ -104,8 +104,8 @@
         </Page>
         <Page Name="Success">
             <ImageControl X="20" Y="16" Width="96" Height="96" ImageFile="logo.png" />
-            <Label X="128" Y="25" Width="470" Height="42" FontId="4" DisablePrefix="yes">#(loc.Title)</Label>
-            <Label X="128" Y="74" Width="470" Height="32" FontId="5" DisablePrefix="yes">#(loc.VibeWareTagline)</Label>
+            <Label X="128" Y="25" Width="320" Height="42" FontId="4" DisablePrefix="yes">#(loc.Title)</Label>
+            <Label X="128" Y="74" Width="320" Height="32" FontId="5" DisablePrefix="yes">#(loc.VibeWareTagline)</Label>
             <Label X="24" Y="139" Width="-24" Height="30" FontId="2" DisablePrefix="yes">
                 <Text>#(loc.SuccessHeader)</Text>
                 <Text Condition="WixBundleAction = 2">#(loc.SuccessLayoutHeader)</Text>
@@ -130,8 +130,8 @@
         </Page>
         <Page Name="Failure">
             <ImageControl X="20" Y="16" Width="96" Height="96" ImageFile="logo.png" />
-            <Label X="128" Y="25" Width="470" Height="42" FontId="4" DisablePrefix="yes">#(loc.Title)</Label>
-            <Label X="128" Y="74" Width="470" Height="32" FontId="5" DisablePrefix="yes">#(loc.VibeWareTagline)</Label>
+            <Label X="128" Y="25" Width="320" Height="42" FontId="4" DisablePrefix="yes">#(loc.Title)</Label>
+            <Label X="128" Y="74" Width="320" Height="32" FontId="5" DisablePrefix="yes">#(loc.VibeWareTagline)</Label>
             <Label X="24" Y="139" Width="-24" Height="30" FontId="2" DisablePrefix="yes">
                 <Text>#(loc.FailureHeader)</Text>
                 <Text Condition="WixBundleAction = 2">#(loc.FailureLayoutHeader)</Text>

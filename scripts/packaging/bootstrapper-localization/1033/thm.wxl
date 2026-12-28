@@ -78,4 +78,6 @@
   <String Id="VibeWareStartCheckbox" Value="Launch the program" />
   <String Id="VibeWareFinish" Value="Finish" />
   <String Id="VibeWareTagline" Value="Lowers the music while you speak" />
+  <String Id="VibeWareInstallTitle" Value="Install [WixBundleName]" />
+  <String Id="VibeWareManageTitle" Value="Manage [WixBundleName]" />
 </WixLocalization>
