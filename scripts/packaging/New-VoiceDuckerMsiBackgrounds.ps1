@@ -10,7 +10,8 @@ try {
         $path = Join-Path $directory.FullName "VoiceDucker$page.bmp"
         if (Test-Path -LiteralPath $path) { throw "Background already exists: $path" }
         # The footer remains native so the hyperlink and buttons use system colors.
-        $image = [Drawing.Bitmap]::new(1480, 676, [Drawing.Imaging.PixelFormat]::Format24bppRgb)
+        $height = if ($page -eq 'Missing') { 580 } else { 676 }
+        $image = [Drawing.Bitmap]::new(1480, $height, [Drawing.Imaging.PixelFormat]::Format24bppRgb)
         try {
             $graphics = [Drawing.Graphics]::FromImage($image)
             try {
@@ -39,7 +40,7 @@ try {
                 # Separate the white artwork from the native footer below.
                 $divider = [Drawing.Pen]::new([Drawing.Color]::FromArgb(208, 208, 208), 2)
                 try {
-                    $graphics.DrawLine($divider, 0, 674, 1480, 674)
+                    $graphics.DrawLine($divider, 0, ($height - 2), 1480, ($height - 2))
                 } finally { $divider.Dispose() }
             } finally { $graphics.Dispose() }
             $image.Save($path, [Drawing.Imaging.ImageFormat]::Bmp)
