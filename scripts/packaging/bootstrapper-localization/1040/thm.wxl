@@ -71,7 +71,7 @@
   <String Id="RuntimeInstalled" Value=".NET 10 è già installato." />
   <String Id="VibeWareChecking" Value="Preparazione in corso…" />
   <String Id="VibeWareReady" Value="Tutto pronto per l'installazione." />
-  <String Id="VibeWareDotNetConsent" Value="Installa il supporto Microsoft necessario." />
+  <String Id="VibeWareDotNetConsent" Value="Scarica e installa il componente Microsoft mancante (.NET 10)" />
   <String Id="VibeWareWinAppConsent" Value="Installa il supporto Windows necessario." />
   <String Id="VibeWarePythonConsent" Value="Installa il supporto necessario per i temi." />
   <String Id="VibeWareComponentUncertain" Value="Non riesco a controllare un componente necessario. Chiudi e riprova." />

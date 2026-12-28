@@ -30,8 +30,8 @@
             <Label X="185" Y="11" Width="-11" Height="32" FontId="1" DisablePrefix="yes">#(loc.Title)</Label>
             <ImageControl X="11" Y="11" Width="165" Height="400" ImageFile="logoside.png"/>
             <Label X="185" Y="50" Width="-11" Height="32" FontId="2" DisablePrefix="yes">#(loc.InstallHeader)</Label>
-            <Label X="185" Y="92" Width="-11" Height="35" FontId="3" DisablePrefix="yes" VisibleCondition="RuntimeVersion &gt;= MinimumRuntimeVersion AND VibeWareWinAppState = 1 AND VibeWarePythonState = 1">#(loc.VibeWareReady)</Label>
-            <Checkbox Name="VibeWareDotNetConsent" X="185" Y="130" Width="-11" Height="38" FontId="3" TabStop="yes" VisibleCondition="NOT (RuntimeVersion &gt;= MinimumRuntimeVersion)">#(loc.VibeWareDotNetConsent)</Checkbox>
+            <Label X="185" Y="92" Width="-11" Height="35" FontId="3" DisablePrefix="yes" VisibleCondition="RuntimeVersion AND VibeWareWinAppState = 1 AND VibeWarePythonState = 1">#(loc.VibeWareReady)</Label>
+            <Checkbox Name="VibeWareDotNetConsent" X="185" Y="130" Width="-11" Height="38" FontId="3" TabStop="yes" VisibleCondition="NOT RuntimeVersion">#(loc.VibeWareDotNetConsent)</Checkbox>
             <Checkbox Name="VibeWareWinAppConsent" X="185" Y="177" Width="-11" Height="38" FontId="3" TabStop="yes" VisibleCondition="VibeWareRequireWinApp = 1 AND VibeWareWinAppState = 0">#(loc.VibeWareWinAppConsent)</Checkbox>
             <Label X="185" Y="177" Width="-11" Height="38" FontId="3" VisibleCondition="VibeWareRequireWinApp = 1 AND (VibeWareWinAppState = 2 OR VibeWareWinAppState = 3)">#(loc.VibeWareComponentUncertain)</Label>
             <Checkbox Name="VibeWarePythonConsent" X="185" Y="224" Width="-11" Height="38" FontId="3" TabStop="yes" VisibleCondition="VibeWareRequirePython = 1 AND VibeWarePythonState = 0">#(loc.VibeWarePythonConsent)</Checkbox>
@@ -83,7 +83,7 @@
             <Label X="185" Y="11" Width="-11" Height="32" FontId="1" DisablePrefix="yes">#(loc.Title)</Label>
             <ImageControl X="11" Y="11" Width="165" Height="400" ImageFile="logoside.png"/>
             <Label X="185" Y="50" Width="-11" Height="30" FontId="2" DisablePrefix="yes">#(loc.ModifyHeader)</Label>
-            <Checkbox Name="VibeWareModifyDotNetConsent" X="185" Y="130" Width="-11" Height="38" FontId="3" TabStop="yes" VisibleCondition="NOT (RuntimeVersion &gt;= MinimumRuntimeVersion)">#(loc.VibeWareDotNetConsent)</Checkbox>
+            <Checkbox Name="VibeWareModifyDotNetConsent" X="185" Y="130" Width="-11" Height="38" FontId="3" TabStop="yes" VisibleCondition="NOT RuntimeVersion">#(loc.VibeWareDotNetConsent)</Checkbox>
             <Checkbox Name="VibeWareModifyWinAppConsent" X="185" Y="177" Width="-11" Height="38" FontId="3" TabStop="yes" VisibleCondition="VibeWareRequireWinApp = 1 AND VibeWareWinAppState = 0">#(loc.VibeWareWinAppConsent)</Checkbox>
             <Label X="185" Y="177" Width="-11" Height="38" FontId="3" VisibleCondition="VibeWareRequireWinApp = 1 AND (VibeWareWinAppState = 2 OR VibeWareWinAppState = 3)">#(loc.VibeWareComponentUncertain)</Label>
             <Checkbox Name="VibeWareModifyPythonConsent" X="185" Y="224" Width="-11" Height="38" FontId="3" TabStop="yes" VisibleCondition="VibeWareRequirePython = 1 AND VibeWarePythonState = 0">#(loc.VibeWarePythonConsent)</Checkbox>

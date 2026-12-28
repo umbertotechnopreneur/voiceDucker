@@ -131,14 +131,21 @@ public:
             (pythonState_ == PythonState::Compatible || pythonConsent_);
         return S_OK;
     }
-    STDMETHODIMP OnPlanPackageBegin(LPCWSTR id, BOOTSTRAPPER_PACKAGE_STATE, BOOL, BOOTSTRAPPER_PACKAGE_CONDITION_RESULT,
+    STDMETHODIMP OnPlanPackageBegin(LPCWSTR id, BOOTSTRAPPER_PACKAGE_STATE packageState, BOOL, BOOTSTRAPPER_PACKAGE_CONDITION_RESULT,
         BOOTSTRAPPER_PACKAGE_CONDITION_RESULT, BOOTSTRAPPER_REQUEST_STATE, BOOTSTRAPPER_CACHE_TYPE,
         BOOTSTRAPPER_REQUEST_STATE* request, BOOTSTRAPPER_CACHE_TYPE*, BOOL* cancel) override {
         LONGLONG action = 0;
         if (!id || FAILED(m_pEngine->GetVariableNumeric(L"WixBundleAction", &action))) { *cancel = TRUE; return S_OK; }
         action_ = static_cast<BOOTSTRAPPER_ACTION>(action);
-        if ((action_ == BOOTSTRAPPER_ACTION_INSTALL || action_ == BOOTSTRAPPER_ACTION_MODIFY || action_ == BOOTSTRAPPER_ACTION_REPAIR) && !approved_) {
+        const bool requiresPrerequisites = action_ == BOOTSTRAPPER_ACTION_INSTALL ||
+            action_ == BOOTSTRAPPER_ACTION_MODIFY || action_ == BOOTSTRAPPER_ACTION_REPAIR;
+        if (requiresPrerequisites && !approved_) {
             *request = BOOTSTRAPPER_REQUEST_STATE_NONE; *cancel = TRUE; return S_OK;
+        }
+        // Skip the machine cache as well as execution for a compatible shared runtime.
+        if (requiresPrerequisites && packageState == BOOTSTRAPPER_PACKAGE_STATE_PRESENT && wcscmp(id, L"DotNetRuntime") == 0) {
+            *request = BOOTSTRAPPER_REQUEST_STATE_NONE;
+            return S_OK;
         }
         if (wcscmp(id, L"SharedWindowsAppRuntime") == 0)
             *request = runtimeConsent_ && (action_ == BOOTSTRAPPER_ACTION_INSTALL || action_ == BOOTSTRAPPER_ACTION_MODIFY || action_ == BOOTSTRAPPER_ACTION_REPAIR) ? BOOTSTRAPPER_REQUEST_STATE_PRESENT : BOOTSTRAPPER_REQUEST_STATE_NONE;
