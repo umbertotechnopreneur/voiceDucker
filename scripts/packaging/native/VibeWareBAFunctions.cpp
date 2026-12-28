@@ -2,6 +2,7 @@
 // Shared installer callbacks for per-user VibeWare applications.
 #include <windows.h>
 #include <commctrl.h>
+#include <dwmapi.h>
 #include <shlobj.h>
 #include <userenv.h>
 #include <atomic>
@@ -32,6 +33,7 @@
 
 namespace {
 HMODULE moduleHandle = nullptr;
+bool useDarkAppearance = false;
 using namespace vibeware::prerequisites;
 
 // WiX extracts its theme beside this DLL before the bootstrapper window opens.
@@ -47,6 +49,7 @@ HRESULT SelectSystemAppearance(HMODULE module) {
         RegGetValueW(HKEY_CURRENT_USER, L"Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
             L"AppsUseLightTheme", RRF_RT_REG_DWORD, nullptr, &isLight, &dataSize);
     }
+    useDarkAppearance = !highContrast && isLight == 0;
     if (!highContrast && isLight != 0) return S_OK;
 
     wchar_t filename[32768]{};
@@ -118,11 +121,33 @@ public:
         const HRESULT result = CBalBaseBAFunctions::OnThemeLoaded(window);
         if (FAILED(result)) return result;
         themeWindow_.store(window);
+        if (useDarkAppearance) {
+            const BOOL enabled = TRUE;
+            // Windows 11 supports the dark title bar independently of the client area.
+            DwmSetWindowAttribute(window, DWMWA_USE_IMMERSIVE_DARK_MODE, &enabled, sizeof(enabled));
+        }
         UpdateInstallButton();
         return S_OK;
     }
-    STDMETHODIMP WndProc(HWND, UINT message, WPARAM, LPARAM, BOOL* processed, LRESULT* result) override {
+    STDMETHODIMP WndProc(HWND, UINT message, WPARAM, LPARAM parameter, BOOL* processed, LRESULT* result) override {
         if (message == message_) { UpdateInstallButton(); *processed = TRUE; *result = 0; }
+        if (useDarkAppearance && message == WM_NOTIFY && parameter) {
+            auto* header = reinterpret_cast<NMHDR*>(parameter);
+            wchar_t windowClass[32]{};
+            if (header->code == static_cast<UINT>(NM_CUSTOMDRAW) && GetClassNameW(header->hwndFrom, windowClass, ARRAYSIZE(windowClass)) &&
+                wcscmp(windowClass, L"SysLink") == 0) {
+                auto* drawing = reinterpret_cast<NMCUSTOMDRAW*>(parameter);
+                if (drawing->dwDrawStage == CDDS_PREPAINT) {
+                    *processed = TRUE;
+                    *result = CDRF_NOTIFYITEMDRAW;
+                } else if (drawing->dwDrawStage == CDDS_ITEMPREPAINT) {
+                    SetTextColor(drawing->hdc, RGB(151, 205, 255));
+                    SetBkMode(drawing->hdc, TRANSPARENT);
+                    *processed = TRUE;
+                    *result = CDRF_NEWFONT;
+                }
+            }
+        }
         return S_OK;
     }
     STDMETHODIMP OnThemeControlLoading(LPCWSTR name, BOOL* processed, WORD* id, DWORD*) override {

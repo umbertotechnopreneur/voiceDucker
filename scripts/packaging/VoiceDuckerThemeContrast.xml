@@ -13,7 +13,7 @@
     <Window Width="680" Height="380" HexStyle="100a0000" FontId="0" Caption="#(loc.Caption)" IconFile="product.ico">
         <Page Name="Help">
             <Label X="80" Y="11" Width="-11" Height="32" FontId="1" DisablePrefix="yes">#(loc.Title)</Label>
-            <ImageControl X="11" Y="11" Width="64" Height="64" ImageFile="logo.png"/>
+            <ImageControl X="11" Y="11" Width="64" Height="64" ImageFile="VoiceDuckerContrastLogo.png"/>
             <Label X="11" Y="80" Width="-11" Height="32" FontId="2" DisablePrefix="yes">#(loc.HelpHeader)</Label>
             <Label X="11" Y="121" Width="-11" Height="-35" FontId="3" DisablePrefix="yes">#(loc.HelpText)</Label>
             <Button Name="HelpCloseButton" X="-11" Y="-11" Width="75" Height="23" TabStop="yes" FontId="0">
@@ -22,7 +22,7 @@
             </Button>
         </Page>
         <Page Name="Loading">
-            <ImageControl X="20" Y="16" Width="96" Height="96" ImageFile="logo.png" />
+            <ImageControl X="20" Y="16" Width="96" Height="96" ImageFile="VoiceDuckerContrastLogo.png" />
             <Label X="128" Y="25" Width="320" Height="42" FontId="4" DisablePrefix="yes">#(loc.Title)</Label>
             <Label X="128" Y="74" Width="320" Height="32" FontId="5" DisablePrefix="yes">#(loc.VibeWareTagline)</Label>
             <Label X="24" Y="165" Width="-24" Height="30" FontId="3" DisablePrefix="yes">#(loc.VibeWareChecking)</Label>
@@ -30,7 +30,7 @@
             <Label X="24" Y="139" Width="-24" Height="30" FontId="2" DisablePrefix="yes" Visible="no" Name="CheckingForUpdatesLabel" />
         </Page>
         <Page Name="Install">
-            <ImageControl X="20" Y="16" Width="96" Height="96" ImageFile="logo.png" />
+            <ImageControl X="20" Y="16" Width="96" Height="96" ImageFile="VoiceDuckerContrastLogo.png" />
             <Label X="128" Y="25" Width="320" Height="42" FontId="4" DisablePrefix="yes">#(loc.VibeWareInstallTitle)</Label>
             <Label X="128" Y="74" Width="320" Height="32" FontId="5" DisablePrefix="yes">#(loc.VibeWareTagline)</Label>
             <Label X="24" Y="137" Width="-24" Height="32" FontId="2" DisablePrefix="yes">#(loc.InstallHeader)</Label>
@@ -57,7 +57,7 @@
         </Page>
         <Page Name="Options">
             <Label X="80" Y="11" Width="-11" Height="32" FontId="1" DisablePrefix="yes">#(loc.Title)</Label>
-            <ImageControl X="11" Y="11" Width="64" Height="64" ImageFile="logo.png"/>
+            <ImageControl X="11" Y="11" Width="64" Height="64" ImageFile="VoiceDuckerContrastLogo.png"/>
             <Label X="11" Y="80" Width="-11" Height="30" FontId="2" DisablePrefix="yes">#(loc.OptionsHeader)</Label>
             <Label X="11" Y="121" Width="-11" Height="17" FontId="3">#(loc.OptionsLocationLabel)</Label>
             <Editbox Name="InstallFolder" X="11" Y="143" Width="-91" Height="21" TabStop="yes" FontId="3" FileSystemAutoComplete="yes" />
@@ -75,7 +75,7 @@
             </Button>
         </Page>
         <Page Name="Progress">
-            <ImageControl X="20" Y="16" Width="96" Height="96" ImageFile="logo.png" />
+            <ImageControl X="20" Y="16" Width="96" Height="96" ImageFile="VoiceDuckerContrastLogo.png" />
             <Label X="128" Y="25" Width="320" Height="42" FontId="4" DisablePrefix="yes">#(loc.Title)</Label>
             <Label X="128" Y="74" Width="320" Height="32" FontId="5" DisablePrefix="yes">#(loc.VibeWareTagline)</Label>
             <Label X="24" Y="142" Width="-11" Height="30" FontId="2" DisablePrefix="yes">#(loc.ProgressHeader)</Label>
@@ -85,7 +85,7 @@
             <Button Name="ProgressCancelButton" X="-11" Y="-11" Width="75" Height="23" TabStop="yes" FontId="0">#(loc.ProgressCancelButton)</Button>
         </Page>
         <Page Name="Modify">
-            <ImageControl X="20" Y="16" Width="96" Height="96" ImageFile="logo.png" />
+            <ImageControl X="20" Y="16" Width="96" Height="96" ImageFile="VoiceDuckerContrastLogo.png" />
             <Label X="128" Y="25" Width="320" Height="42" FontId="4" DisablePrefix="yes">#(loc.VibeWareManageTitle)</Label>
             <Label X="128" Y="74" Width="320" Height="32" FontId="5" DisablePrefix="yes">#(loc.VibeWareTagline)</Label>
             <Label X="24" Y="139" Width="-24" Height="30" FontId="2" DisablePrefix="yes">#(loc.ModifyHeader)</Label>
@@ -103,7 +103,7 @@
             </Button>
         </Page>
         <Page Name="Success">
-            <ImageControl X="20" Y="16" Width="96" Height="96" ImageFile="logo.png" />
+            <ImageControl X="20" Y="16" Width="96" Height="96" ImageFile="VoiceDuckerContrastLogo.png" />
             <Label X="128" Y="25" Width="320" Height="42" FontId="4" DisablePrefix="yes">#(loc.Title)</Label>
             <Label X="128" Y="74" Width="320" Height="32" FontId="5" DisablePrefix="yes">#(loc.VibeWareTagline)</Label>
             <Label X="24" Y="139" Width="-24" Height="30" FontId="2" DisablePrefix="yes">
@@ -129,7 +129,7 @@
             </Button>
         </Page>
         <Page Name="Failure">
-            <ImageControl X="20" Y="16" Width="96" Height="96" ImageFile="logo.png" />
+            <ImageControl X="20" Y="16" Width="96" Height="96" ImageFile="VoiceDuckerContrastLogo.png" />
             <Label X="128" Y="25" Width="320" Height="42" FontId="4" DisablePrefix="yes">#(loc.Title)</Label>
             <Label X="128" Y="74" Width="320" Height="32" FontId="5" DisablePrefix="yes">#(loc.VibeWareTagline)</Label>
             <Label X="24" Y="139" Width="-24" Height="30" FontId="2" DisablePrefix="yes">
