@@ -139,7 +139,7 @@ def add_installer_ui(root, *, payload, executable, output, home_url, logo, archi
             "VibeWareReady": {"Ready": (20, 112, 330, 30), "ProductLink": (20, 178, 190, 17), "Install": (220, 175, 65, 20), "Cancel": (293, 175, 60, 20)},
             "VibeWareMissingRuntime": {"Runtime": (28, 84, 312, 24), "RuntimeMissing": (28, 109, 312, 30), "ProductLink": (20, 178, 190, 17), "Close": (293, 175, 60, 20)},
             "VibeWareProgress": {"Runtime": (20, 78, 330, 24), "RuntimeInstalled": (20, 78, 330, 24), "ProductLink": (20, 178, 190, 17), "Status": (20, 104, 330, 16), "Progress": (20, 130, 330, 10), "Divider": (0, 168, 370, 0), "Cancel": (293, 175, 60, 20)},
-            "VibeWareInstalled": {"Details": (20, 112, 330, 28), "Launch": (20, 145, 330, 20), "Divider": (0, 168, 370, 0), "Finish": (293, 175, 60, 20)},
+            "VibeWareInstalled": {"Details": (20, 112, 330, 28), "Launch": (20, 176, 190, 18), "Divider": (0, 168, 370, 0), "Finish": (293, 175, 60, 20)},
             "VibeWareMaintenance": {"RepairHelp": (50, 107, 118, 28), "Repair": (50, 135, 72, 17), "RemoveHelp": (224, 107, 118, 28), "Remove": (224, 135, 72, 17), "Cancel": (293, 175, 60, 20)},
             "VibeWareConfirm": {"ConfirmText": (20, 99, 330, 35), "Confirm": (220, 175, 65, 20), "Cancel": (293, 175, 60, 20)},
         }
@@ -148,7 +148,7 @@ def add_installer_ui(root, *, payload, executable, output, home_url, logo, archi
             dialog = ui.find(f"{WIX}Dialog[@Id='{name}']")
             dialog.set("Width", "370")
             dialog.set("Height", "205")
-            dialog.set("Title", "[VIBEWARE_TITLE_MANAGE]" if name in ("VibeWareMaintenance", "VibeWareConfirm") else "[VIBEWARE_TITLE_INSTALL]")
+            dialog.set("Title", "[VIBEWARE_TITLE_MANAGE]" if name in ("VibeWareMaintenance", "VibeWareConfirm") else "[VIBEWARE_TITLE_COMPLETE]" if name == "VibeWareInstalled" else "[VIBEWARE_TITLE_INSTALL]")
             logo_control = dialog.find(f"{WIX}Control[@Id='Logo']")
             if logo_control is not None:
                 dialog.remove(logo_control)
@@ -163,12 +163,17 @@ def add_installer_ui(root, *, payload, executable, output, home_url, logo, archi
                 dialog.remove(cancel)
                 dialog.insert(1, cancel)
             heading = dialog.find(f"{WIX}Control[@Id='Heading']")
-            heading_text = "Manage [ProductName]" if name in ("VibeWareMaintenance", "VibeWareConfirm") else "Install [ProductName]"
+            heading_text = "Manage [ProductName]" if name in ("VibeWareMaintenance", "VibeWareConfirm") else "Operation completed" if name == "VibeWareInstalled" else "Install [ProductName]"
             heading.attrib.update({"X": "82", "Y": "12", "Width": "272", "Height": "23", "Transparent": "yes", "Text": r"{\VibeWareInstallerHeading}" + heading_text})
             tagline = ET.Element(WIX + "Control", Id="Tagline", Type="Text", X="82", Y="40", Width="272", Height="20", Transparent="yes", NoPrefix="yes", Text=r"{\VibeWareInstallerFont}Lowers the music while you speak.")
             dialog.insert(2, tagline)
             if name == "VibeWareReady":
                 ET.SubElement(dialog, WIX + "Control", Id="ReadyHeading", Type="Text", X="20", Y="82", Width="330", Height="24", Transparent="yes", NoPrefix="yes", Text=r"{\VoiceDuckerBodyHeading}Ready to install VoiceDucker")
+            if name == "VibeWareProgress":
+                for item in ("Runtime", "RuntimeInstalled"):
+                    control = dialog.find(f"{WIX}Control[@Id='{item}']")
+                    if control is not None:
+                        dialog.remove(control)
             if name == "VibeWareMaintenance":
                 dialog.find(f"{WIX}Control[@Id='RepairHelp']").set("Text", "Restore the app files.")
                 for control_id, x, caption in (("RepairHeading", "50", "Repair"), ("RemoveHeading", "224", "Uninstall")):

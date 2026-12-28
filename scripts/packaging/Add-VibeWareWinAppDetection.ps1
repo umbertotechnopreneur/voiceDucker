@@ -133,13 +133,15 @@ $show.SetAttribute('Condition', $condition + ')')
 # Keep these properties local to the UI sequence; the execute sequence never relies on them.
 $null = Add-Element $package 'Property' @{ Id='VIBEWARE_TITLE_INSTALL'; Value='Installa VoiceDucker' }
 $null = Add-Element $package 'Property' @{ Id='VIBEWARE_TITLE_MANAGE'; Value='Gestisci VoiceDucker' }
+$null = Add-Element $package 'Property' @{ Id='VIBEWARE_TITLE_COMPLETE'; Value='Operazione completata' }
 $null = Add-Element $package 'SetProperty' @{ Id='VIBEWARE_TITLE_INSTALL'; Value='Install VoiceDucker'; Before='VibeWareMissingRuntime'; Sequence='ui'; Condition='UserLanguageID <> 1040' }
 $null = Add-Element $package 'SetProperty' @{ Id='VIBEWARE_TITLE_MANAGE'; Value='Manage VoiceDucker'; Before='VibeWareMissingRuntime'; Sequence='ui'; Condition='UserLanguageID <> 1040' }
+$null = Add-Element $package 'SetProperty' @{ Id='VIBEWARE_TITLE_COMPLETE'; Value='Operation completed'; Before='VibeWareMissingRuntime'; Sequence='ui'; Condition='UserLanguageID <> 1040' }
 $translations = @(
     @('VibeWareReady','Heading','{\VibeWareInstallerHeading}Installa VoiceDucker'),
     @('VibeWareMissingRuntime','Heading','{\VibeWareInstallerHeading}Installa VoiceDucker'),
     @('VibeWareProgress','Heading','{\VibeWareInstallerHeading}Installa VoiceDucker'),
-    @('VibeWareInstalled','Heading','{\VibeWareInstallerHeading}Installa VoiceDucker'),
+    @('VibeWareInstalled','Heading','{\VibeWareInstallerHeading}Operazione completata'),
     @('VibeWareMaintenance','Heading','{\VibeWareInstallerHeading}Gestisci VoiceDucker'),
     @('VibeWareConfirm','Heading','{\VibeWareInstallerHeading}Gestisci VoiceDucker'),
     @('VibeWareReady','Ready','Il programma installerà [ProductName] per il tuo account Windows.'),
