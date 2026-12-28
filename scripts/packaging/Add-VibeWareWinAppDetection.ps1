@@ -119,11 +119,11 @@ $errorHelp.SetAttribute('ShowCondition', $detectionError)
 $runtimeLink = $missing.SelectSingleNode('w:Control[@Id="RuntimeLink"]', $uiNamespace)
 if ($runtimeLink) { [void]$missing.RemoveChild($runtimeLink) }
 $dotNetLink = $uiXml.CreateElement('Control', $uri)
-foreach ($entry in @{ Id='DotNetDownload'; Type='Hyperlink'; X='28'; Y='164'; Width='312'; Height='15'; Hidden='yes'; ShowCondition='VibeWareDotNetResult = "12289" OR VibeWareDotNetResult = "12290"'; Text='<a href="https://dotnet.microsoft.com/en-us/download/dotnet/10.0/runtime">Download .NET 10 for Windows</a>' }.GetEnumerator()) { $dotNetLink.SetAttribute($entry.Key, $entry.Value) }
+foreach ($entry in @{ Id='DotNetDownload'; Type='Hyperlink'; X='28'; Y='145'; Width='312'; Height='12'; Hidden='yes'; ShowCondition='VibeWareDotNetResult = "12289" OR VibeWareDotNetResult = "12290"'; Text='<a href="https://dotnet.microsoft.com/en-us/download/dotnet/10.0/runtime">Download .NET 10 for Windows</a>' }.GetEnumerator()) { $dotNetLink.SetAttribute($entry.Key, $entry.Value) }
 $dotNetLink.SetAttribute('ShowCondition', '(VibeWareDotNetResult = "12289" OR VibeWareDotNetResult = "12290") AND NOT ' + $detectionError)
 [void]$missing.AppendChild($dotNetLink)
 $winAppLink = $uiXml.CreateElement('Control', $uri)
-foreach ($entry in @{ Id='WindowsRuntimeDownload'; Type='Hyperlink'; X='28'; Y='180'; Width='312'; Height='15'; Hidden='yes'; ShowCondition='VIBEWARE_WINAPP_STATUS = "MISSING"'; Text='<a href="https://learn.microsoft.com/en-us/windows/apps/windows-app-sdk/downloads/">Download Windows App Runtime</a>' }.GetEnumerator()) { $winAppLink.SetAttribute($entry.Key, $entry.Value) }
+foreach ($entry in @{ Id='WindowsRuntimeDownload'; Type='Hyperlink'; X='28'; Y='157'; Width='312'; Height='12'; Hidden='yes'; ShowCondition='VIBEWARE_WINAPP_STATUS = "MISSING"'; Text='<a href="https://learn.microsoft.com/en-us/windows/apps/windows-app-sdk/downloads/">Download Windows App Runtime</a>' }.GetEnumerator()) { $winAppLink.SetAttribute($entry.Key, $entry.Value) }
 $winAppLink.SetAttribute('ShowCondition', 'VIBEWARE_WINAPP_STATUS = "MISSING" AND NOT ' + $detectionError)
 [void]$missing.AppendChild($winAppLink)
 $condition = 'UILevel = 5 AND NOT Installed AND NOT (REMOVE = "ALL") AND (NOT (VibeWareDotNetResult = "0") OR NOT (VIBEWARE_WINAPP_STATUS = "PRESENT")'
@@ -143,7 +143,7 @@ $translations = @(
     @('VibeWareMaintenance','Heading','{\VibeWareInstallerHeading}Gestisci VoiceDucker'),
     @('VibeWareConfirm','Heading','{\VibeWareInstallerHeading}Gestisci VoiceDucker'),
     @('VibeWareReady','Ready','Il programma installerà [ProductName] per il tuo account Windows.'),
-    @('VibeWareReady','ReadyHeading','{\VoiceDuckerBodyHeading}È tutto pronto per installare VoiceDucker'),
+    @('VibeWareReady','ReadyHeading','{\VoiceDuckerBodyHeading}VoiceDucker è pronto per l''installazione'),
     @('VibeWareReady','ProductLink','{\VibeWareInstallerFont}<a href="[ARPURLINFOABOUT]">Visita la pagina ufficiale di [ProductName]</a>'),
     @('VibeWareReady','Install','Installa'), @('VibeWareReady','Cancel','Annulla'),
     @('VibeWareMissingRuntime','Runtime','{\VibeWareInstallerHeading}Servono componenti Microsoft'),
@@ -165,7 +165,7 @@ $translations = @(
     @('VibeWareMaintenance','RemoveHeading','{\VoiceDuckerBodyHeading}Disinstalla'),
     @('VibeWareMaintenance','ProductLink','<a href="[ARPURLINFOABOUT]">Visita la pagina ufficiale di [ProductName]</a>'),
     @('VibeWareMaintenance','Remove','Disinstalla'),
-    @('VibeWareMaintenance','RepairHelp','Ripristina i file dell''app mancanti o danneggiati.'),
+    @('VibeWareMaintenance','RepairHelp','Ripristina i file dell''app.'),
     @('VibeWareMaintenance','Repair','Ripara'), @('VibeWareMaintenance','Cancel','Annulla'),
     @('VibeWareConfirm','ConfirmText','Vuoi procedere con l''operazione selezionata?'),
     @('VibeWareConfirm','Confirm','Continua'), @('VibeWareConfirm','Cancel','Annulla'),
