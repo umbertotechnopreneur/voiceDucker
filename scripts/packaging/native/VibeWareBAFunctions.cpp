@@ -34,6 +34,7 @@
 namespace {
 HMODULE moduleHandle = nullptr;
 bool useDarkAppearance = false;
+bool useHighContrastAppearance = false;
 using namespace vibeware::prerequisites;
 
 // WiX extracts its theme beside this DLL before the bootstrapper window opens.
@@ -43,6 +44,7 @@ HRESULT SelectSystemAppearance(HMODULE module) {
     settings.cbSize = sizeof(settings);
     const bool highContrast = SystemParametersInfoW(SPI_GETHIGHCONTRAST, sizeof(settings), &settings, 0) &&
         (settings.dwFlags & HCF_HIGHCONTRASTON) != 0;
+    useHighContrastAppearance = highContrast;
     DWORD isLight = 1;
     DWORD dataSize = sizeof(isLight);
     if (!highContrast) {
@@ -168,7 +170,10 @@ public:
         }
         else if (wcscmp(name, L"RepairButton") == 0) {
             repair_ = window;
-            if (!SetWindowSubclass(window, InstallButtonSubclass, 1, reinterpret_cast<DWORD_PTR>(this))) return E_FAIL;
+            if (!SetWindowSubclass(window, InstallButtonSubclass, 2, reinterpret_cast<DWORD_PTR>(this))) return E_FAIL;
+        }
+        else if (wcscmp(name, L"UninstallButton") == 0) {
+            if (!SetWindowSubclass(window, InstallButtonSubclass, 3, reinterpret_cast<DWORD_PTR>(this))) return E_FAIL;
         }
         UpdateInstallButton();
         return S_OK;
@@ -250,9 +255,78 @@ private:
         if (SUCCEEDED(result)) result = m_pEngine->SetVariableNumeric(L"VibeWarePythonState", static_cast<LONGLONG>(pythonState_));
         return result;
     }
+    static void PaintActionButton(HWND window, HDC dc, UINT_PTR id) {
+        RECT bounds{};
+        GetClientRect(window, &bounds);
+        const bool enabled = IsWindowEnabled(window) != FALSE;
+        COLORREF fill = id == 1 ? RGB(164, 62, 4) : id == 2 ? RGB(223, 240, 255) : RGB(255, 232, 231);
+        COLORREF ink = id == 1 ? RGB(255, 255, 255) : id == 2 ? RGB(20, 47, 80) : RGB(132, 35, 34);
+        if (useDarkAppearance) {
+            fill = id == 1 ? RGB(255, 186, 136) : id == 2 ? RGB(37, 57, 77) : RGB(77, 42, 44);
+            ink = id == 1 ? RGB(35, 23, 18) : RGB(247, 247, 247);
+        }
+        if (!enabled) { fill = GetSysColor(COLOR_BTNFACE); ink = GetSysColor(COLOR_GRAYTEXT); }
+        const int dpi = static_cast<int>(GetDpiForWindow(window));
+        const int rounding = MulDiv(9, dpi, 96);
+        HBRUSH brush = CreateSolidBrush(fill);
+        HPEN pen = CreatePen(PS_SOLID, 1, fill);
+        const HGDIOBJ oldBrush = SelectObject(dc, brush);
+        const HGDIOBJ oldPen = SelectObject(dc, pen);
+        RoundRect(dc, bounds.left, bounds.top, bounds.right, bounds.bottom, rounding, rounding);
+        SelectObject(dc, oldBrush);
+        SelectObject(dc, oldPen);
+        DeleteObject(brush);
+        DeleteObject(pen);
+        wchar_t caption[512]{};
+        GetWindowTextW(window, caption, ARRAYSIZE(caption));
+        std::wstring text(caption);
+        const size_t ampersand = text.find(L'&');
+        if (ampersand != std::wstring::npos) text.erase(ampersand, 1);
+        SetTextColor(dc, ink);
+        SetBkMode(dc, TRANSPARENT);
+        HFONT font = reinterpret_cast<HFONT>(SendMessageW(window, WM_GETFONT, 0, 0));
+        HGDIOBJ previousFont = font ? SelectObject(dc, font) : nullptr;
+        if (id == 1) {
+            DrawTextW(dc, text.c_str(), -1, &bounds, DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS | DT_NOPREFIX);
+        } else {
+            const int padding = MulDiv(14, dpi, 96);
+            const int iconWidth = MulDiv(32, dpi, 96);
+            RECT iconBounds{bounds.left + padding, bounds.top, bounds.left + padding + iconWidth, bounds.bottom};
+            HFONT icon = CreateFontW(-MulDiv(22, dpi, 96), 0, 0, 0, FW_NORMAL, FALSE, FALSE, FALSE,
+                DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, DEFAULT_QUALITY, DEFAULT_PITCH, L"Segoe MDL2 Assets");
+            if (icon) {
+                HGDIOBJ prior = SelectObject(dc, icon);
+                DrawTextW(dc, id == 2 ? L"\uE90F" : L"\uE74D", -1, &iconBounds, DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
+                SelectObject(dc, prior);
+                DeleteObject(icon);
+            }
+            RECT textBounds{iconBounds.right + padding / 2, bounds.top + padding / 2, bounds.right - padding, bounds.bottom - padding / 2};
+            const size_t separator = text.find(L'|');
+            if (separator != std::wstring::npos) text[separator] = L'\n';
+            DrawTextW(dc, text.c_str(), -1, &textBounds, DT_LEFT | DT_VCENTER | DT_WORDBREAK | DT_NOPREFIX);
+        }
+        if (previousFont) SelectObject(dc, previousFont);
+        if (GetFocus() == window) {
+            RECT focus = bounds;
+            InflateRect(&focus, -MulDiv(4, dpi, 96), -MulDiv(4, dpi, 96));
+            DrawFocusRect(dc, &focus);
+        }
+    }
     static LRESULT CALLBACK InstallButtonSubclass(HWND window, UINT message, WPARAM wParam, LPARAM lParam, UINT_PTR id, DWORD_PTR reference) {
         auto* self = reinterpret_cast<VibeWareBAFunctions*>(reference);
+        if (!useHighContrastAppearance && message == WM_PAINT) {
+            PAINTSTRUCT paint{};
+            HDC dc = BeginPaint(window, &paint);
+            if (dc) PaintActionButton(window, dc, id);
+            EndPaint(window, &paint);
+            return 0;
+        }
+        if (!useHighContrastAppearance && message == WM_PRINTCLIENT) {
+            PaintActionButton(window, reinterpret_cast<HDC>(wParam), id);
+            return 0;
+        }
         const LRESULT result = DefSubclassProc(window, message, wParam, lParam);
+        if (message == WM_SETFOCUS || message == WM_KILLFOCUS || message == WM_ENABLE || message == WM_SETTEXT) InvalidateRect(window, nullptr, TRUE);
         if ((message == WM_SHOWWINDOW || message == WM_ENABLE) && wParam && self) {
             const HWND parent = self->themeWindow_.load();
             if (parent) PostMessageW(parent, self->message_, 0, 0);
