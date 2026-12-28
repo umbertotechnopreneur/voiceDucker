@@ -106,8 +106,19 @@ if ($PythonVersion) { $condition += ' OR NOT (VIBEWARE_PYTHON_STATUS = "PRESENT"
 $show.SetAttribute('Condition', $condition + ')')
 # MSI starts in English and switches the visible messages for Italian users.
 # Keep these properties local to the UI sequence; the execute sequence never relies on them.
+$null = Add-Element $package 'Property' @{ Id='VIBEWARE_TITLE_INSTALL'; Value='Install VoiceDucker' }
+$null = Add-Element $package 'Property' @{ Id='VIBEWARE_TITLE_MANAGE'; Value='Manage VoiceDucker' }
+$null = Add-Element $package 'SetProperty' @{ Id='VIBEWARE_TITLE_INSTALL'; Value='Installa VoiceDucker'; Before='VibeWareMissingRuntime'; Sequence='ui'; Condition='UserLanguageID = 1040' }
+$null = Add-Element $package 'SetProperty' @{ Id='VIBEWARE_TITLE_MANAGE'; Value='Gestisci VoiceDucker'; Before='VibeWareMissingRuntime'; Sequence='ui'; Condition='UserLanguageID = 1040' }
 $translations = @(
+    @('VibeWareReady','Heading','{\VibeWareInstallerHeading}Installa VoiceDucker'),
+    @('VibeWareMissingRuntime','Heading','{\VibeWareInstallerHeading}Installa VoiceDucker'),
+    @('VibeWareProgress','Heading','{\VibeWareInstallerHeading}Installa VoiceDucker'),
+    @('VibeWareInstalled','Heading','{\VibeWareInstallerHeading}Installa VoiceDucker'),
+    @('VibeWareMaintenance','Heading','{\VibeWareInstallerHeading}Gestisci VoiceDucker'),
+    @('VibeWareConfirm','Heading','{\VibeWareInstallerHeading}Gestisci VoiceDucker'),
     @('VibeWareReady','Ready','Il programma installerà [ProductName] per il tuo account Windows.'),
+    @('VibeWareReady','ReadyHeading','{\VoiceDuckerBodyHeading}È tutto pronto per installare VoiceDucker'),
     @('VibeWareReady','ProductLink','{\VibeWareInstallerFont}<a href="[ARPURLINFOABOUT]">Visita la pagina ufficiale di [ProductName]</a>'),
     @('VibeWareReady','Install','Installa'), @('VibeWareReady','Cancel','Annulla'),
     @('VibeWareMissingRuntime','Runtime','{\VibeWareInstallerFont}Un componente necessario manca oppure non è stato possibile verificarlo.'),
@@ -121,6 +132,9 @@ $translations = @(
     @('VibeWareInstalled','Launch','{\VibeWareInstallerFont}Avvia il programma'),
     @('VibeWareInstalled','Finish','Fine'),
     @('VibeWareMaintenance','RemoveHelp','Rimuove l''app da questo PC.'),
+    @('VibeWareMaintenance','RepairHeading','{\VoiceDuckerBodyHeading}Ripara'),
+    @('VibeWareMaintenance','RemoveHeading','{\VoiceDuckerBodyHeading}Disinstalla'),
+    @('VibeWareMaintenance','ProductLink','<a href="[ARPURLINFOABOUT]">Visita la pagina ufficiale di [ProductName]</a>'),
     @('VibeWareMaintenance','Remove','Disinstalla'),
     @('VibeWareMaintenance','RepairHelp','Ripristina i file dell''app mancanti o danneggiati.'),
     @('VibeWareMaintenance','Repair','Ripara'), @('VibeWareMaintenance','Cancel','Annulla'),
