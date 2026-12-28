@@ -104,12 +104,12 @@ if ($runtimeLink) { [void]$missing.RemoveChild($runtimeLink) }
 $condition = 'UILevel = 5 AND NOT Installed AND NOT (REMOVE = "ALL") AND (NOT (VibeWareDotNetResult = "0") OR NOT (VIBEWARE_WINAPP_STATUS = "PRESENT")'
 if ($PythonVersion) { $condition += ' OR NOT (VIBEWARE_PYTHON_STATUS = "PRESENT")' }
 $show.SetAttribute('Condition', $condition + ')')
-# MSI starts in English and switches the visible messages for Italian users.
+# Italian is the package preview default. Other languages use English.
 # Keep these properties local to the UI sequence; the execute sequence never relies on them.
-$null = Add-Element $package 'Property' @{ Id='VIBEWARE_TITLE_INSTALL'; Value='Install VoiceDucker' }
-$null = Add-Element $package 'Property' @{ Id='VIBEWARE_TITLE_MANAGE'; Value='Manage VoiceDucker' }
-$null = Add-Element $package 'SetProperty' @{ Id='VIBEWARE_TITLE_INSTALL'; Value='Installa VoiceDucker'; Before='VibeWareMissingRuntime'; Sequence='ui'; Condition='UserLanguageID = 1040' }
-$null = Add-Element $package 'SetProperty' @{ Id='VIBEWARE_TITLE_MANAGE'; Value='Gestisci VoiceDucker'; Before='VibeWareMissingRuntime'; Sequence='ui'; Condition='UserLanguageID = 1040' }
+$null = Add-Element $package 'Property' @{ Id='VIBEWARE_TITLE_INSTALL'; Value='Installa VoiceDucker' }
+$null = Add-Element $package 'Property' @{ Id='VIBEWARE_TITLE_MANAGE'; Value='Gestisci VoiceDucker' }
+$null = Add-Element $package 'SetProperty' @{ Id='VIBEWARE_TITLE_INSTALL'; Value='Install VoiceDucker'; Before='VibeWareMissingRuntime'; Sequence='ui'; Condition='UserLanguageID <> 1040' }
+$null = Add-Element $package 'SetProperty' @{ Id='VIBEWARE_TITLE_MANAGE'; Value='Manage VoiceDucker'; Before='VibeWareMissingRuntime'; Sequence='ui'; Condition='UserLanguageID <> 1040' }
 $translations = @(
     @('VibeWareReady','Heading','{\VibeWareInstallerHeading}Installa VoiceDucker'),
     @('VibeWareMissingRuntime','Heading','{\VibeWareInstallerHeading}Installa VoiceDucker'),
@@ -159,8 +159,11 @@ foreach ($entry in $translations) {
     $defaultText = $defaultText.Replace('[VibeWareManifesto]', 'https://umbertogiacobbi.biz/vibeware/manifesto/')
     $about = $package.SelectSingleNode("w:Property[@Id='ARPURLINFOABOUT']", $namespace)
     if ($about) { $defaultText = $defaultText.Replace('[ARPURLINFOABOUT]', $about.GetAttribute('Value')) }
-    $null = Add-Element $package 'Property' @{ Id=$name; Value=$defaultText }
-    $null = Add-Element $package 'SetProperty' @{ Id=$name; Value=$entry[2]; Before='VibeWareMissingRuntime'; Sequence='ui'; Condition='UserLanguageID = 1040' }
+    $italianText = $entry[2].Replace('[ProductName]', $package.GetAttribute('Name')).Replace('[ProductVersion]', $package.GetAttribute('Version'))
+    $italianText = $italianText.Replace('[VibeWareManifesto]', 'https://umbertogiacobbi.biz/vibeware/manifesto/')
+    if ($about) { $italianText = $italianText.Replace('[ARPURLINFOABOUT]', $about.GetAttribute('Value')) }
+    $null = Add-Element $package 'Property' @{ Id=$name; Value=$italianText }
+    $null = Add-Element $package 'SetProperty' @{ Id=$name; Value=$defaultText; Before='VibeWareMissingRuntime'; Sequence='ui'; Condition='UserLanguageID <> 1040' }
     $control.SetAttribute('Text', "[$name]")
 }
 $xml.Save($sourcePath)
