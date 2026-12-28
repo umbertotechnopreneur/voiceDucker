@@ -9,7 +9,8 @@ try {
     foreach ($page in @('Ready', 'Missing', 'Progress', 'Installed', 'Maintenance', 'Confirm')) {
         $path = Join-Path $directory.FullName "VoiceDucker$page.bmp"
         if (Test-Path -LiteralPath $path) { throw "Background already exists: $path" }
-        $image = [Drawing.Bitmap]::new(1480, 920, [Drawing.Imaging.PixelFormat]::Format24bppRgb)
+        # The footer remains native so the hyperlink and buttons use system colors.
+        $image = [Drawing.Bitmap]::new(1480, 760, [Drawing.Imaging.PixelFormat]::Format24bppRgb)
         try {
             $graphics = [Drawing.Graphics]::FromImage($image)
             try {
@@ -34,14 +35,11 @@ try {
                         } finally { $iconFont.Dispose(); $repairInk.Dispose(); $removeInk.Dispose() }
                     } finally { $repair.Dispose(); $remove.Dispose() }
                 }
-                # Native MSI hyperlinks use the standard button-face background.
-                # A full footer avoids an isolated gray rectangle behind the link.
-                $footer = [Drawing.SolidBrush]::new([Drawing.Color]::FromArgb(240, 240, 240))
+                # Separate the white artwork from the native footer below.
                 $divider = [Drawing.Pen]::new([Drawing.Color]::FromArgb(208, 208, 208), 2)
                 try {
-                    $graphics.FillRectangle($footer, 0, 760, 1480, 160)
-                    $graphics.DrawLine($divider, 0, 760, 1480, 760)
-                } finally { $footer.Dispose(); $divider.Dispose() }
+                    $graphics.DrawLine($divider, 0, 758, 1480, 758)
+                } finally { $divider.Dispose() }
             } finally { $graphics.Dispose() }
             $image.Save($path, [Drawing.Imaging.ImageFormat]::Bmp)
         } finally { $image.Dispose() }

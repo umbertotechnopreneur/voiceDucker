@@ -156,7 +156,7 @@ def add_installer_ui(root, *, payload, executable, output, home_url, logo, archi
                 control = dialog.find(f"{WIX}Control[@Id='{item}']")
                 if control is not None and item not in layout:
                     dialog.remove(control)
-            art = ET.Element(WIX + "Control", Id="Banner", Type="Bitmap", X="0", Y="0", Width="370", Height="230", Text="VoiceDucker" + pages[name], TabSkip="no")
+            art = ET.Element(WIX + "Control", Id="Banner", Type="Bitmap", X="0", Y="0", Width="370", Height="190", Text="VoiceDucker" + pages[name], TabSkip="no")
             dialog.insert(0, art)
             if name == "VibeWareMaintenance":
                 cancel = dialog.find(f"{WIX}Control[@Id='Cancel']")
