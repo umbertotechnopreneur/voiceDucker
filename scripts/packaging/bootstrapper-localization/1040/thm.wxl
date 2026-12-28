@@ -67,7 +67,7 @@
   <String Id="RuntimeLink" Value="&lt;a href=&quot;https://dotnet.microsoft.com/it-it/download/dotnet/10.0&quot;&gt;Scopri .NET 10&lt;/a&gt;" />
   <String Id="RuntimeMissing" Value=".NET 10 non è installato. Il programma lo scaricherà e installerà." />
   <String Id="RuntimeDescription" Value=".NET 10 è un componente Microsoft necessario per usare questa app." />
-  <String Id="ProductLink" Value="&lt;a href=&quot;[ProductHomeUrl]&quot;&gt;Visita la pagina del prodotto&lt;/a&gt;" />
+  <String Id="ProductLink" Value="&lt;a href=&quot;[ProductHomeUrl]&quot;&gt;Visita la pagina ufficiale di [WixBundleName]&lt;/a&gt;" />
   <String Id="RuntimeInstalled" Value=".NET 10 è già installato." />
   <String Id="VibeWareChecking" Value="Preparazione in corso…" />
   <String Id="VibeWareReady" Value="Tutto pronto per l'installazione." />
@@ -77,4 +77,5 @@
   <String Id="VibeWareComponentUncertain" Value="Non riesco a controllare un componente necessario. Chiudi e riprova." />
   <String Id="VibeWareStartCheckbox" Value="Avvia il programma" />
   <String Id="VibeWareFinish" Value="Fine" />
+  <String Id="VibeWareTagline" Value="Abbassa la musica quando parli" />
 </WixLocalization>

@@ -123,6 +123,41 @@ def add_installer_ui(root, *, payload, executable, output, home_url, logo, archi
                       FileRef=launch_files[0].get("Id"), ExeCommand="", Execute="immediate",
                       Impersonate="yes", Return="asyncNoWait")
     dialogs = ET.parse(Path(__file__).with_name("VibeWareInstallerUI.wxs")).getroot()
+    if executable.casefold() == "voiceducker.exe":
+        # This banner belongs to VoiceDucker alone. Other consumers keep their own artwork.
+        banner = Path(__file__).with_name("VoiceDuckerMsiBanner.bmp")
+        ET.SubElement(package, WIX + "Binary", Id="VoiceDuckerSetupBanner", SourceFile=str(banner))
+        ui = dialogs.find(f"{WIX}Fragment/{WIX}UI")
+        layouts = {
+            "VibeWareReady": {"Ready": (20, 122, 330, 35), "ProductLink": (20, 215, 250, 17)},
+            "VibeWareMissingRuntime": {"Runtime": (20, 90, 330, 28), "RuntimeMissing": (20, 126, 330, 35), "RuntimeLink": (20, 170, 330, 18), "ProductLink": (20, 215, 250, 17)},
+            "VibeWareProgress": {"Runtime": (20, 93, 330, 26), "RuntimeInstalled": (20, 93, 330, 26), "ProductLink": (20, 168, 250, 17), "Status": (20, 195, 330, 16), "Progress": (20, 218, 330, 10)},
+            "VibeWareInstalled": {"Details": (20, 116, 330, 30), "Launch": (20, 160, 330, 20), "Divider": (0, 234, 370, 0), "Finish": (294, 243, 56, 17)},
+            "VibeWareMaintenance": {},
+            "VibeWareConfirm": {},
+        }
+        for name, layout in layouts.items():
+            dialog = ui.find(f"{WIX}Dialog[@Id='{name}']")
+            dialog.set("Width", "370")
+            dialog.set("Height", "270")
+            logo_control = dialog.find(f"{WIX}Control[@Id='Logo']")
+            if logo_control is not None:
+                dialog.remove(logo_control)
+            for item in ("SupportLink", "Welcome", "Details"):
+                control = dialog.find(f"{WIX}Control[@Id='{item}']")
+                if control is not None and item not in layout:
+                    dialog.remove(control)
+            art = ET.Element(WIX + "Control", Id="Banner", Type="Bitmap", X="0", Y="0", Width="370", Height="73", Text="VoiceDuckerSetupBanner")
+            dialog.insert(0, art)
+            heading = dialog.find(f"{WIX}Control[@Id='Heading']")
+            heading.attrib.update({"X": "82", "Y": "14", "Width": "272", "Height": "23", "Transparent": "yes", "Text": r"{\VibeWareInstallerHeading}[ProductName]"})
+            tagline = ET.Element(WIX + "Control", Id="Tagline", Type="Text", X="82", Y="44", Width="272", Height="20", Transparent="yes", NoPrefix="yes", Text=r"{\VibeWareInstallerFont}Lowers the music while you speak.")
+            dialog.insert(2, tagline)
+            for control_id, coordinates in layout.items():
+                control = dialog.find(f"{WIX}Control[@Id='{control_id}']")
+                if control is not None:
+                    for key, value in zip(("X", "Y", "Width", "Height"), coordinates):
+                        control.set(key, str(value))
     if runtime_type is None:
         fragment = dialogs.find(WIX + "Fragment")
         fragment.remove(fragment.find(f"{WIX}Property[@Id='VibeWareRuntimeDownload']"))

@@ -101,8 +101,53 @@ $missing.SelectSingleNode('w:Control[@Id="Runtime"]', $uiNamespace).SetAttribute
 $missing.SelectSingleNode('w:Control[@Id="RuntimeMissing"]', $uiNamespace).SetAttribute('Text', '{\VibeWareInstallerFont}Open the setup program to continue.')
 $runtimeLink = $missing.SelectSingleNode('w:Control[@Id="RuntimeLink"]', $uiNamespace)
 if ($runtimeLink) { [void]$missing.RemoveChild($runtimeLink) }
-$condition = 'UILevel = 5 AND NOT (REMOVE = "ALL") AND (NOT (VibeWareDotNetResult = "0") OR NOT (VIBEWARE_WINAPP_STATUS = "PRESENT")'
+$condition = 'UILevel = 5 AND NOT Installed AND NOT (REMOVE = "ALL") AND (NOT (VibeWareDotNetResult = "0") OR NOT (VIBEWARE_WINAPP_STATUS = "PRESENT")'
 if ($PythonVersion) { $condition += ' OR NOT (VIBEWARE_PYTHON_STATUS = "PRESENT")' }
 $show.SetAttribute('Condition', $condition + ')')
+# MSI starts in English and switches the visible messages for Italian users.
+# Keep these properties local to the UI sequence; the execute sequence never relies on them.
+$translations = @(
+    @('VibeWareReady','Ready','Il programma installerà [ProductName] per il tuo account Windows.'),
+    @('VibeWareReady','ProductLink','{\VibeWareInstallerFont}<a href="[ARPURLINFOABOUT]">Visita la pagina ufficiale di [ProductName]</a>'),
+    @('VibeWareReady','Install','Installa'), @('VibeWareReady','Cancel','Annulla'),
+    @('VibeWareMissingRuntime','Runtime','{\VibeWareInstallerFont}Un componente necessario manca oppure non è stato possibile verificarlo.'),
+    @('VibeWareMissingRuntime','RuntimeMissing','{\VibeWareInstallerFont}Apri il programma di installazione per continuare.'),
+    @('VibeWareMissingRuntime','ProductLink','{\VibeWareInstallerFont}<a href="[ARPURLINFOABOUT]">Visita la pagina ufficiale di [ProductName]</a>'),
+    @('VibeWareMissingRuntime','Close','Chiudi'),
+    @('VibeWareProgress','Status','{\VibeWareInstallerFont}Preparazione in corso…'),
+    @('VibeWareProgress','ProductLink','{\VibeWareInstallerFont}<a href="[ARPURLINFOABOUT]">Visita la pagina ufficiale di [ProductName]</a>'),
+    @('VibeWareProgress','Cancel','Annulla'),
+    @('VibeWareInstalled','Details','{\VibeWareInstallerFont}[ProductName] è stato installato.'),
+    @('VibeWareInstalled','Launch','{\VibeWareInstallerFont}Avvia il programma'),
+    @('VibeWareInstalled','Finish','Fine'),
+    @('VibeWareMaintenance','RemoveHelp','Rimuove l''app da questo PC.'),
+    @('VibeWareMaintenance','Remove','Disinstalla'),
+    @('VibeWareMaintenance','RepairHelp','Ripristina i file dell''app mancanti o danneggiati.'),
+    @('VibeWareMaintenance','Repair','Ripara'), @('VibeWareMaintenance','Cancel','Annulla'),
+    @('VibeWareConfirm','ConfirmText','Vuoi procedere con l''operazione selezionata?'),
+    @('VibeWareConfirm','Confirm','Continua'), @('VibeWareConfirm','Cancel','Annulla'),
+    @('VibeWareReady','Tagline','{\VibeWareInstallerFont}Abbassa la musica quando parli.'),
+    @('VibeWareMissingRuntime','Tagline','{\VibeWareInstallerFont}Abbassa la musica quando parli.'),
+    @('VibeWareProgress','Tagline','{\VibeWareInstallerFont}Abbassa la musica quando parli.'),
+    @('VibeWareInstalled','Tagline','{\VibeWareInstallerFont}Abbassa la musica quando parli.'),
+    @('VibeWareMaintenance','Tagline','{\VibeWareInstallerFont}Abbassa la musica quando parli.'),
+    @('VibeWareConfirm','Tagline','{\VibeWareInstallerFont}Abbassa la musica quando parli.')
+)
+$index = 0
+foreach ($entry in $translations) {
+    $control = $uiXml.SelectSingleNode("//w:Dialog[@Id='$($entry[0])']/w:Control[@Id='$($entry[1])']", $uiNamespace)
+    if (!$control) { continue }
+    $index++
+    $name = "VIBEWARE_UI_TEXT_$index"
+    $defaultText = $control.GetAttribute('Text')
+    $defaultText = $defaultText.Replace('[ProductName]', $package.GetAttribute('Name'))
+    $defaultText = $defaultText.Replace('[ProductVersion]', $package.GetAttribute('Version'))
+    $defaultText = $defaultText.Replace('[VibeWareManifesto]', 'https://umbertogiacobbi.biz/vibeware/manifesto/')
+    $about = $package.SelectSingleNode("w:Property[@Id='ARPURLINFOABOUT']", $namespace)
+    if ($about) { $defaultText = $defaultText.Replace('[ARPURLINFOABOUT]', $about.GetAttribute('Value')) }
+    $null = Add-Element $package 'Property' @{ Id=$name; Value=$defaultText }
+    $null = Add-Element $package 'SetProperty' @{ Id=$name; Value=$entry[2]; Before='VibeWareMissingRuntime'; Sequence='ui'; Condition='UserLanguageID = 1040' }
+    $control.SetAttribute('Text', "[$name]")
+}
 $xml.Save($sourcePath)
 if ($UISource) { $uiXml.Save($uiPath) }

@@ -34,6 +34,40 @@ namespace {
 HMODULE moduleHandle = nullptr;
 using namespace vibeware::prerequisites;
 
+// WiX extracts its theme beside this DLL before the bootstrapper window opens.
+// Select a private copy for this launch according to Windows accessibility settings.
+HRESULT SelectSystemAppearance(HMODULE module) {
+    HIGHCONTRASTW settings{};
+    settings.cbSize = sizeof(settings);
+    const bool highContrast = SystemParametersInfoW(SPI_GETHIGHCONTRAST, sizeof(settings), &settings, 0) &&
+        (settings.dwFlags & HCF_HIGHCONTRASTON) != 0;
+    DWORD isLight = 1;
+    DWORD dataSize = sizeof(isLight);
+    if (!highContrast) {
+        RegGetValueW(HKEY_CURRENT_USER, L"Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
+            L"AppsUseLightTheme", RRF_RT_REG_DWORD, nullptr, &isLight, &dataSize);
+    }
+    if (!highContrast && isLight != 0) return S_OK;
+
+    wchar_t filename[32768]{};
+    DWORD length = GetModuleFileNameW(module, filename, ARRAYSIZE(filename));
+    if (!length || length >= ARRAYSIZE(filename)) return HRESULT_FROM_WIN32(GetLastError());
+    std::wstring folder(filename, length);
+    const size_t separator = folder.find_last_of(L"\\/");
+    if (separator == std::wstring::npos) return E_FAIL;
+    folder.resize(separator + 1);
+    const std::wstring source = folder + (highContrast ? L"thm.contrast.xml" : L"thm.dark.xml");
+    const std::wstring target = folder + L"thm.xml";
+    const std::wstring staging = folder + L"thm.system.xml";
+    if (!CopyFileW(source.c_str(), staging.c_str(), TRUE)) return HRESULT_FROM_WIN32(GetLastError());
+    if (!MoveFileExW(staging.c_str(), target.c_str(), MOVEFILE_REPLACE_EXISTING)) {
+        const HRESULT error = HRESULT_FROM_WIN32(GetLastError());
+        DeleteFileW(staging.c_str());
+        return error;
+    }
+    return S_OK;
+}
+
 RuntimeRequirement Requirement() {
     RuntimeRequirement result{};
 #if VIBEWARE_HAS_WINAPP
@@ -67,6 +101,10 @@ public:
         const HRESULT result = CBalBaseBAFunctions::OnCreate(engine, command);
         if (FAILED(result)) return result;
         if (command) display_ = command->display;
+        if (display_ == BOOTSTRAPPER_DISPLAY_FULL) {
+            const HRESULT appearance = SelectSystemAppearance(moduleHandle);
+            if (FAILED(appearance)) return appearance;
+        }
         message_ = RegisterWindowMessageW(L"VibeWare.Setup.PrerequisitesUpdated.7D593B45");
         return message_ ? S_OK : HRESULT_FROM_WIN32(GetLastError());
     }
