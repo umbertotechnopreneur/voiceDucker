@@ -123,10 +123,13 @@ public:
         const HRESULT result = CBalBaseBAFunctions::OnThemeLoaded(window);
         if (FAILED(result)) return result;
         themeWindow_.store(window);
-        if (useDarkAppearance) {
-            const BOOL enabled = TRUE;
-            // Windows 11 supports the dark title bar independently of the client area.
+        if (!useHighContrastAppearance) {
+            const BOOL enabled = useDarkAppearance ? TRUE : FALSE;
+            const COLORREF caption = useDarkAppearance ? RGB(38, 34, 34) : RGB(245, 245, 245);
+            const COLORREF title = useDarkAppearance ? RGB(245, 245, 245) : RGB(22, 22, 22);
             DwmSetWindowAttribute(window, DWMWA_USE_IMMERSIVE_DARK_MODE, &enabled, sizeof(enabled));
+            DwmSetWindowAttribute(window, DWMWA_CAPTION_COLOR, &caption, sizeof(caption));
+            DwmSetWindowAttribute(window, DWMWA_TEXT_COLOR, &title, sizeof(title));
         }
         UpdateInstallButton();
         return S_OK;
@@ -174,6 +177,12 @@ public:
         }
         else if (wcscmp(name, L"UninstallButton") == 0) {
             if (!SetWindowSubclass(window, InstallButtonSubclass, 3, reinterpret_cast<DWORD_PTR>(this))) return E_FAIL;
+        }
+        else if (useDarkAppearance && (wcscmp(name, L"InstallCancelButton") == 0 ||
+                 wcscmp(name, L"ModifyCancelButton") == 0 || wcscmp(name, L"ProgressCancelButton") == 0 ||
+                 wcscmp(name, L"SuccessCloseButton") == 0 || wcscmp(name, L"FailureCloseButton") == 0 ||
+                 wcscmp(name, L"OptionsCancelButton") == 0 || wcscmp(name, L"HelpCloseButton") == 0)) {
+            if (!SetWindowSubclass(window, InstallButtonSubclass, 4, reinterpret_cast<DWORD_PTR>(this))) return E_FAIL;
         }
         UpdateInstallButton();
         return S_OK;
@@ -262,14 +271,14 @@ private:
         COLORREF fill = id == 1 ? RGB(164, 62, 4) : id == 2 ? RGB(223, 240, 255) : RGB(255, 232, 231);
         COLORREF ink = id == 1 ? RGB(255, 255, 255) : id == 2 ? RGB(20, 47, 80) : RGB(132, 35, 34);
         if (useDarkAppearance) {
-            fill = id == 1 ? RGB(255, 186, 136) : id == 2 ? RGB(37, 57, 77) : RGB(77, 42, 44);
+            fill = id == 1 ? RGB(255, 186, 136) : id == 2 ? RGB(37, 57, 77) : id == 3 ? RGB(77, 42, 44) : RGB(47, 47, 53);
             ink = id == 1 ? RGB(35, 23, 18) : RGB(247, 247, 247);
         }
         if (!enabled) { fill = GetSysColor(COLOR_BTNFACE); ink = GetSysColor(COLOR_GRAYTEXT); }
         const int dpi = static_cast<int>(GetDpiForWindow(window));
         const int rounding = MulDiv(9, dpi, 96);
         HBRUSH brush = CreateSolidBrush(fill);
-        HPEN pen = CreatePen(PS_SOLID, 1, fill);
+        HPEN pen = CreatePen(PS_SOLID, 1, id == 4 && enabled ? RGB(150, 150, 155) : fill);
         const HGDIOBJ oldBrush = SelectObject(dc, brush);
         const HGDIOBJ oldPen = SelectObject(dc, pen);
         RoundRect(dc, bounds.left, bounds.top, bounds.right, bounds.bottom, rounding, rounding);
@@ -286,7 +295,7 @@ private:
         SetBkMode(dc, TRANSPARENT);
         HFONT font = reinterpret_cast<HFONT>(SendMessageW(window, WM_GETFONT, 0, 0));
         HGDIOBJ previousFont = font ? SelectObject(dc, font) : nullptr;
-        if (id == 1) {
+        if (id == 1 || id == 4) {
             DrawTextW(dc, text.c_str(), -1, &bounds, DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS | DT_NOPREFIX);
         } else {
             const int padding = MulDiv(14, dpi, 96);
