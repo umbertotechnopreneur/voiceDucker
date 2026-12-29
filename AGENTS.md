@@ -12,6 +12,10 @@
 - Keep artifact retention scoped to the relevant channel and target. Preserve the previous successful set until the replacement is complete. Keep package provenance and checksums where applicable. Published release assets require separate authorization to remove.
 - Keep private business notes, credentials, machine paths, logs and generated output out of Git. Keep temporary output in the project's ignored artifacts directory and remove task-owned intermediates when done.
 - Keep open work in `.github/tasks/todo.md`, reusable lessons in `lessons.md`, durable technical decisions in `memory.md`, and the latest completed activity in `done.md`. Keep records concise and link to their source instead of duplicating it.
+- Use one public launcher under `scripts/` for the interactive menu and direct commands. Preserve existing automation and keep support files internal.
+- Use the solution root's ignored `artifacts/` for all generated builds, packages, logs and intermediates. Scope temporary files to `artifacts/tmp/` and clean each run's scratch data on success and failure. Keep project scratch out of AppData, home directories and system temp.
+- Prefer the newest compatible shared tools and package caches. Use WiX 5 for Windows installers. Recreate missing inputs after cleanup from trusted sources, validating downloads and keeping build-only copies under `artifacts/`.
+- Keep only the latest successful development set per product, platform, architecture and required channel. Stage replacements separately and retain the previous set until success. Preserve published assets and unrelated files.
 <!-- vibe-workspace:common:end -->
 
 ## Purpose
@@ -85,3 +89,7 @@ or startup registration without a request.
 ## Shared publication interface
 
 Follow VibeWare templates/APP-PUBLICATION.md: centered About app · Terms · Privacy, first-person About disclosure, application and VibeWare GitHub links, personal site, and This is VibeWare · Manifesto. Use the generic website legal pages with app-specific data documentation. Scroll the whole main workspace including the footer without a visible vertical scrollbar; keep the footer at the bottom when content fits. Do not hide or fade footer links. Right-align the VibeWare text and Manifesto link. Keep About links available.
+
+## Local build layout
+
+Run `pwsh -NoProfile -File ./scripts/VoiceDucker.ps1` from this checkout for the menu. Use direct commands for automation.

@@ -46,7 +46,7 @@ foreach ($process in @(Get-Process VoiceDucker -ErrorAction SilentlyContinue)) {
 
 $artifactsRoot = [IO.Path]::GetFullPath($artifactsRoot).TrimEnd([IO.Path]::DirectorySeparatorChar)
 $outputDirectory = [IO.Path]::GetFullPath($outputDirectory)
-$workRoot = [IO.Path]::GetFullPath((Join-Path $artifactsRoot '.work'))
+$workRoot = [IO.Path]::GetFullPath((Join-Path $artifactsRoot 'tmp'))
 $workDirectory = Join-Path $workRoot ('voiceducker-' + [guid]::NewGuid().ToString('N'))
 $staged = Join-Path $workDirectory 'publish'
 $previous = Join-Path $workDirectory 'previous'
