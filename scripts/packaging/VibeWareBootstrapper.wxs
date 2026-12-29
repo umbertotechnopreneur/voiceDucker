@@ -29,6 +29,12 @@
           LocalizationFile="$(var.LocalizationEnglish)" LicenseUrl="" SuppressOptionsUI="yes" />
       <Payload Name="1033\thm.wxl" SourceFile="$(var.LocalizationEnglish)" Compressed="yes" />
       <Payload Name="1040\thm.wxl" SourceFile="$(var.LocalizationItalian)" Compressed="yes" />
+      <Payload Name="VoiceDuckerBanner.bmp" SourceFile="$(sys.SOURCEFILEDIR)VoiceDuckerBanner.bmp" Compressed="yes" />
+      <Payload Name="VoiceDuckerBannerDark.bmp" SourceFile="$(sys.SOURCEFILEDIR)VoiceDuckerBannerDark.bmp" Compressed="yes" />
+      <Payload Name="VoiceDuckerContrastLogo.png" SourceFile="$(sys.SOURCEFILEDIR)..\..\Assets\Square150x150Logo.scale-200.png" Compressed="yes" />
+      <Payload Name="thm.dark.xml" SourceFile="$(sys.SOURCEFILEDIR)VoiceDuckerThemeDark.xml" Compressed="yes" />
+      <Payload Name="thm.contrast.xml" SourceFile="$(sys.SOURCEFILEDIR)VoiceDuckerThemeContrast.xml" Compressed="yes" />
+      <Payload Name="product.ico" SourceFile="$(var.ProductIcon)" Compressed="yes" />
       <Payload SourceFile="$(var.BAFunctionsDll)" bal:BAFunctions="yes" />
     </BootstrapperApplication>
     <Chain>

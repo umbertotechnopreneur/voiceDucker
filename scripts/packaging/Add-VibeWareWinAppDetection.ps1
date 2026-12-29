@@ -97,12 +97,105 @@ if ($requireDotNet) { $requireDotNet.SetAttribute('Condition', 'NOT (REMOVE = "A
 $missing = $uiXml.SelectSingleNode('//w:Dialog[@Id="VibeWareMissingRuntime"]', $uiNamespace)
 $show = $uiXml.SelectSingleNode('//w:Show[@Dialog="VibeWareMissingRuntime"]', $uiNamespace)
 if (!$missing -or !$show) { throw 'The shared missing-prerequisite dialog is required.' }
-$missing.SelectSingleNode('w:Control[@Id="Runtime"]', $uiNamespace).SetAttribute('Text', '{\VibeWareInstallerFont}Something this app needs is missing or could not be checked.')
-$missing.SelectSingleNode('w:Control[@Id="RuntimeMissing"]', $uiNamespace).SetAttribute('Text', '{\VibeWareInstallerFont}Open the setup program to continue.')
+$runtime = $missing.SelectSingleNode('w:Control[@Id="Runtime"]', $uiNamespace)
+$detail = $missing.SelectSingleNode('w:Control[@Id="RuntimeMissing"]', $uiNamespace)
+$detectionError = '(VIBEWARE_WINAPP_STATUS = "UNKNOWN" OR VIBEWARE_WINAPP_STATUS = "CONFLICT" OR (VibeWareDotNetResult <> "0" AND VibeWareDotNetResult <> "12289" AND VibeWareDotNetResult <> "12290"))'
+$runtime.SetAttribute('Text', '{\VibeWareInstallerHeading}Microsoft components are needed')
+$runtime.SetAttribute('Hidden', 'yes')
+$runtime.SetAttribute('ShowCondition', "NOT $detectionError")
+$error = $runtime.CloneNode($true)
+$error.SetAttribute('Id', 'RuntimeCheckError')
+$error.SetAttribute('Text', '{\VibeWareInstallerHeading}Could not check a component')
+$error.SetAttribute('ShowCondition', $detectionError)
+[void]$missing.AppendChild($error)
+$detail.SetAttribute('Text', '{\VibeWareInstallerFont}Download the missing components, then open setup again.')
+$detail.SetAttribute('Hidden', 'yes')
+$detail.SetAttribute('ShowCondition', "NOT $detectionError")
+$errorHelp = $detail.CloneNode($true)
+$errorHelp.SetAttribute('Id', 'RuntimeCheckHelp')
+$errorHelp.SetAttribute('Text', '{\VibeWareInstallerFont}Close setup and try again. Contact support if the problem continues.')
+$errorHelp.SetAttribute('ShowCondition', $detectionError)
+[void]$missing.AppendChild($errorHelp)
 $runtimeLink = $missing.SelectSingleNode('w:Control[@Id="RuntimeLink"]', $uiNamespace)
 if ($runtimeLink) { [void]$missing.RemoveChild($runtimeLink) }
-$condition = 'UILevel = 5 AND NOT (REMOVE = "ALL") AND (NOT (VibeWareDotNetResult = "0") OR NOT (VIBEWARE_WINAPP_STATUS = "PRESENT")'
+$dotNetLink = $uiXml.CreateElement('Control', $uri)
+foreach ($entry in @{ Id='DotNetDownload'; Type='Hyperlink'; X='28'; Y='145'; Width='312'; Height='12'; Hidden='yes'; ShowCondition='VibeWareDotNetResult = "12289" OR VibeWareDotNetResult = "12290"'; Text='<a href="https://dotnet.microsoft.com/en-us/download/dotnet/10.0/runtime">Download .NET 10 for Windows</a>' }.GetEnumerator()) { $dotNetLink.SetAttribute($entry.Key, $entry.Value) }
+$dotNetLink.SetAttribute('ShowCondition', '(VibeWareDotNetResult = "12289" OR VibeWareDotNetResult = "12290") AND NOT ' + $detectionError)
+[void]$missing.AppendChild($dotNetLink)
+$winAppLink = $uiXml.CreateElement('Control', $uri)
+foreach ($entry in @{ Id='WindowsRuntimeDownload'; Type='Hyperlink'; X='28'; Y='157'; Width='312'; Height='12'; Hidden='yes'; ShowCondition='VIBEWARE_WINAPP_STATUS = "MISSING"'; Text='<a href="https://learn.microsoft.com/en-us/windows/apps/windows-app-sdk/downloads/">Download Windows App Runtime</a>' }.GetEnumerator()) { $winAppLink.SetAttribute($entry.Key, $entry.Value) }
+$winAppLink.SetAttribute('ShowCondition', 'VIBEWARE_WINAPP_STATUS = "MISSING" AND NOT ' + $detectionError)
+[void]$missing.AppendChild($winAppLink)
+$condition = 'UILevel = 5 AND NOT Installed AND NOT (REMOVE = "ALL") AND (NOT (VibeWareDotNetResult = "0") OR NOT (VIBEWARE_WINAPP_STATUS = "PRESENT")'
 if ($PythonVersion) { $condition += ' OR NOT (VIBEWARE_PYTHON_STATUS = "PRESENT")' }
 $show.SetAttribute('Condition', $condition + ')')
+# Italian is the package preview default. Other languages use English.
+# Keep these properties local to the UI sequence; the execute sequence never relies on them.
+$null = Add-Element $package 'Property' @{ Id='VIBEWARE_TITLE_INSTALL'; Value='Installa VoiceDucker' }
+$null = Add-Element $package 'Property' @{ Id='VIBEWARE_TITLE_MANAGE'; Value='Gestisci VoiceDucker' }
+$null = Add-Element $package 'Property' @{ Id='VIBEWARE_TITLE_COMPLETE'; Value='Operazione completata' }
+$null = Add-Element $package 'SetProperty' @{ Id='VIBEWARE_TITLE_INSTALL'; Value='Install VoiceDucker'; Before='VibeWareMissingRuntime'; Sequence='ui'; Condition='UserLanguageID <> 1040' }
+$null = Add-Element $package 'SetProperty' @{ Id='VIBEWARE_TITLE_MANAGE'; Value='Manage VoiceDucker'; Before='VibeWareMissingRuntime'; Sequence='ui'; Condition='UserLanguageID <> 1040' }
+$null = Add-Element $package 'SetProperty' @{ Id='VIBEWARE_TITLE_COMPLETE'; Value='Operation completed'; Before='VibeWareMissingRuntime'; Sequence='ui'; Condition='UserLanguageID <> 1040' }
+$translations = @(
+    @('VibeWareReady','Heading','{\VibeWareInstallerHeading}Installa VoiceDucker'),
+    @('VibeWareMissingRuntime','Heading','{\VibeWareInstallerHeading}Installa VoiceDucker'),
+    @('VibeWareProgress','Heading','{\VibeWareInstallerHeading}Installa VoiceDucker'),
+    @('VibeWareInstalled','Heading','{\VibeWareInstallerHeading}Operazione completata'),
+    @('VibeWareMaintenance','Heading','{\VibeWareInstallerHeading}Gestisci VoiceDucker'),
+    @('VibeWareConfirm','Heading','{\VibeWareInstallerHeading}Gestisci VoiceDucker'),
+    @('VibeWareReady','Ready','Il programma installerà [ProductName] per il tuo account Windows.'),
+    @('VibeWareReady','ReadyHeading','{\VoiceDuckerBodyHeading}VoiceDucker è pronto per l''installazione'),
+    @('VibeWareReady','ProductLink','{\VibeWareInstallerFont}<a href="[ARPURLINFOABOUT]">Visita la pagina ufficiale di [ProductName]</a>'),
+    @('VibeWareReady','Install','Installa'), @('VibeWareReady','Cancel','Annulla'),
+    @('VibeWareMissingRuntime','Runtime','{\VibeWareInstallerHeading}Servono componenti Microsoft'),
+    @('VibeWareMissingRuntime','RuntimeMissing','{\VibeWareInstallerFont}Scarica i componenti mancanti e riapri il programma.'),
+    @('VibeWareMissingRuntime','RuntimeCheckError','{\VibeWareInstallerHeading}Non riesco a verificare un componente'),
+    @('VibeWareMissingRuntime','RuntimeCheckHelp','{\VibeWareInstallerFont}Chiudi e riprova. Se il problema continua, contatta l''assistenza.'),
+    @('VibeWareMissingRuntime','DotNetDownload','<a href="https://dotnet.microsoft.com/it-it/download/dotnet/10.0/runtime">Scarica .NET 10 per Windows</a>'),
+    @('VibeWareMissingRuntime','WindowsRuntimeDownload','<a href="https://learn.microsoft.com/it-it/windows/apps/windows-app-sdk/downloads/">Scarica Windows App Runtime</a>'),
+    @('VibeWareMissingRuntime','ProductLink','{\VibeWareInstallerFont}<a href="[ARPURLINFOABOUT]">Visita la pagina ufficiale di [ProductName]</a>'),
+    @('VibeWareMissingRuntime','Close','Chiudi'),
+    @('VibeWareProgress','Status','{\VibeWareInstallerFont}Preparazione in corso…'),
+    @('VibeWareProgress','ProductLink','{\VibeWareInstallerFont}<a href="[ARPURLINFOABOUT]">Visita la pagina ufficiale di [ProductName]</a>'),
+    @('VibeWareProgress','Cancel','Annulla'),
+    @('VibeWareInstalled','Details','{\VibeWareInstallerFont}[ProductName] è stato installato.'),
+    @('VibeWareInstalled','Launch','{\VibeWareInstallerFont}Avvia il programma'),
+    @('VibeWareInstalled','Finish','Fine'),
+    @('VibeWareMaintenance','RemoveHelp','Rimuove l''app da questo PC.'),
+    @('VibeWareMaintenance','RepairHeading','{\VoiceDuckerBodyHeading}Ripara'),
+    @('VibeWareMaintenance','RemoveHeading','{\VoiceDuckerBodyHeading}Disinstalla'),
+    @('VibeWareMaintenance','ProductLink','<a href="[ARPURLINFOABOUT]">Visita la pagina ufficiale di [ProductName]</a>'),
+    @('VibeWareMaintenance','Remove','Disinstalla'),
+    @('VibeWareMaintenance','RepairHelp','Ripristina i file dell''app.'),
+    @('VibeWareMaintenance','Repair','Ripara'), @('VibeWareMaintenance','Cancel','Annulla'),
+    @('VibeWareConfirm','ConfirmText','Vuoi procedere con l''operazione selezionata?'),
+    @('VibeWareConfirm','Confirm','Continua'), @('VibeWareConfirm','Cancel','Annulla'),
+    @('VibeWareReady','Tagline','{\VibeWareInstallerFont}Abbassa la musica quando parli.'),
+    @('VibeWareMissingRuntime','Tagline','{\VibeWareInstallerFont}Abbassa la musica quando parli.'),
+    @('VibeWareProgress','Tagline','{\VibeWareInstallerFont}Abbassa la musica quando parli.'),
+    @('VibeWareInstalled','Tagline','{\VibeWareInstallerFont}Abbassa la musica quando parli.'),
+    @('VibeWareMaintenance','Tagline','{\VibeWareInstallerFont}Abbassa la musica quando parli.'),
+    @('VibeWareConfirm','Tagline','{\VibeWareInstallerFont}Abbassa la musica quando parli.')
+)
+$index = 0
+foreach ($entry in $translations) {
+    $control = $uiXml.SelectSingleNode("//w:Dialog[@Id='$($entry[0])']/w:Control[@Id='$($entry[1])']", $uiNamespace)
+    if (!$control) { continue }
+    $index++
+    $name = "VIBEWARE_UI_TEXT_$index"
+    $defaultText = $control.GetAttribute('Text')
+    $defaultText = $defaultText.Replace('[ProductName]', $package.GetAttribute('Name'))
+    $defaultText = $defaultText.Replace('[ProductVersion]', $package.GetAttribute('Version'))
+    $defaultText = $defaultText.Replace('[VibeWareManifesto]', 'https://umbertogiacobbi.biz/vibeware/manifesto/')
+    $about = $package.SelectSingleNode("w:Property[@Id='ARPURLINFOABOUT']", $namespace)
+    if ($about) { $defaultText = $defaultText.Replace('[ARPURLINFOABOUT]', $about.GetAttribute('Value')) }
+    $italianText = $entry[2].Replace('[ProductName]', $package.GetAttribute('Name')).Replace('[ProductVersion]', $package.GetAttribute('Version'))
+    $italianText = $italianText.Replace('[VibeWareManifesto]', 'https://umbertogiacobbi.biz/vibeware/manifesto/')
+    if ($about) { $italianText = $italianText.Replace('[ARPURLINFOABOUT]', $about.GetAttribute('Value')) }
+    $null = Add-Element $package 'Property' @{ Id=$name; Value=$italianText }
+    $null = Add-Element $package 'SetProperty' @{ Id=$name; Value=$defaultText; Before='VibeWareMissingRuntime'; Sequence='ui'; Condition='UserLanguageID <> 1040' }
+    $control.SetAttribute('Text', "[$name]")
+}
 $xml.Save($sourcePath)
 if ($UISource) { $uiXml.Save($uiPath) }

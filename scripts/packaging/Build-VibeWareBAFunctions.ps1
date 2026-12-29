@@ -76,7 +76,7 @@ $dll = Join-Path $output 'VibeWareBAFunctions.dll'
 $object = Join-Path $output 'VibeWareBAFunctions.obj'
 foreach ($path in @($config, $dll, $object)) { if (Test-Path -LiteralPath $path) { throw "Build output already exists: $path" } }
 [IO.File]::WriteAllLines($config, $defines)
-$command = 'call "{0}" -arch={1} -host_arch=x64 >nul && cl /nologo /std:c++20 /EHsc /LD /W4 /WX /I"{2}" /I"{3}" /I"{4}" /I"{5}" /I"{6}" /Fo"{7}" "{8}" /link /OUT:"{9}" "{10}" "{11}" "{12}" advapi32.lib comctl32.lib ole32.lib oleaut32.lib shell32.lib shlwapi.lib msi.lib gdiplus.lib user32.lib userenv.lib version.lib windowsapp.lib' -f `
+$command = 'call "{0}" -arch={1} -host_arch=x64 >nul && cl /nologo /std:c++20 /EHsc /LD /W4 /WX /I"{2}" /I"{3}" /I"{4}" /I"{5}" /I"{6}" /Fo"{7}" "{8}" /link /OUT:"{9}" "{10}" "{11}" "{12}" advapi32.lib comctl32.lib dwmapi.lib gdi32.lib ole32.lib oleaut32.lib shell32.lib shlwapi.lib msi.lib gdiplus.lib user32.lib userenv.lib version.lib windowsapp.lib' -f `
     $devcmd, $Architecture, $items[4], $items[5], $items[6], $shared, $output, $object, $source, $dll, $items[7], $items[8], $items[9]
 Push-Location -LiteralPath $output
 try { & cmd.exe /d /c $command; if ($LASTEXITCODE -ne 0) { throw "Native compilation failed: $LASTEXITCODE" } }

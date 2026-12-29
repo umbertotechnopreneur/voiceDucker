@@ -28,8 +28,8 @@
   <String Id="OverallProgressPackageText" Value="Preparazione in corso..." />
   <String Id="ProgressCancelButton" Value="&amp;Annulla" />
   <String Id="ModifyHeader" Value="Modifica installazione" />
-  <String Id="ModifyRepairButton" Value="&amp;Ripara" />
-  <String Id="ModifyUninstallButton" Value="&amp;Disinstalla" />
+  <String Id="ModifyRepairButton" Value="&amp;Ripara&#xA;Ripristina i file mancanti o danneggiati." />
+  <String Id="ModifyUninstallButton" Value="&amp;Disinstalla&#xA;Rimuove VoiceDucker da questo PC." />
   <String Id="ModifyCancelButton" Value="&amp;Annulla" />
   <String Id="SuccessHeader" Value="Operazione completata" />
   <String Id="SuccessCacheHeader" Value="Preparazione completata" />
@@ -67,14 +67,21 @@
   <String Id="RuntimeLink" Value="&lt;a href=&quot;https://dotnet.microsoft.com/it-it/download/dotnet/10.0&quot;&gt;Scopri .NET 10&lt;/a&gt;" />
   <String Id="RuntimeMissing" Value=".NET 10 non è installato. Il programma lo scaricherà e installerà." />
   <String Id="RuntimeDescription" Value=".NET 10 è un componente Microsoft necessario per usare questa app." />
-  <String Id="ProductLink" Value="&lt;a href=&quot;[ProductHomeUrl]&quot;&gt;Visita la pagina del prodotto&lt;/a&gt;" />
+  <String Id="ProductLink" Value="&lt;a href=&quot;[ProductHomeUrl]&quot;&gt;Visita la pagina ufficiale di [WixBundleName]&lt;/a&gt;" />
   <String Id="RuntimeInstalled" Value=".NET 10 è già installato." />
   <String Id="VibeWareChecking" Value="Preparazione in corso…" />
-  <String Id="VibeWareReady" Value="Tutto pronto per l'installazione." />
-  <String Id="VibeWareDotNetConsent" Value="Installa il supporto Microsoft necessario." />
+  <String Id="VibeWareReady" Value="Il programma installerà [WixBundleName] per il tuo account Windows." />
+  <String Id="VibeWareDotNetConsent" Value="Scarica e installa il componente Microsoft mancante (.NET 10)" />
   <String Id="VibeWareWinAppConsent" Value="Installa il supporto Windows necessario." />
   <String Id="VibeWarePythonConsent" Value="Installa il supporto necessario per i temi." />
   <String Id="VibeWareComponentUncertain" Value="Non riesco a controllare un componente necessario. Chiudi e riprova." />
   <String Id="VibeWareStartCheckbox" Value="Avvia il programma" />
   <String Id="VibeWareFinish" Value="Fine" />
+  <String Id="VibeWareTagline" Value="Abbassa la musica quando parli" />
+  <String Id="VibeWareInstallTitle" Value="Installa [WixBundleName]" />
+  <String Id="VibeWareManageTitle" Value="Gestisci [WixBundleName]" />
+  <String Id="VibeWareReadyHeading" Value="È tutto pronto per installare [WixBundleName]" />
+  <String Id="VibeWareManagePrompt" Value="Scegli un'operazione." />
+  <String Id="VibeWareDotNetHeading" Value="Serve un componente Microsoft (.NET 10)" />
+  <String Id="VibeWarePrepareHeading" Value="Servono alcuni componenti" />
 </WixLocalization>

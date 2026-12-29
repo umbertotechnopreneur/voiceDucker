@@ -3,40 +3,49 @@
 
 
 <Theme xmlns="http://wixtoolset.org/schemas/v4/thmutil">
-    <Font Id="0" Height="-12" Weight="500" Foreground="btntext" Background="btnface">Segoe UI</Font>
-    <Font Id="1" Height="-24" Weight="500" Foreground="btntext" Background="btnface">Segoe UI</Font>
-    <Font Id="2" Height="-22" Weight="500" Foreground="graytext" Background="btnface">Segoe UI</Font>
-    <Font Id="3" Height="-12" Weight="500" Foreground="btntext" Background="btnface">Segoe UI</Font>
+    <Font Id="0" Height="-12" Weight="500" Foreground="windowtext" Background="window">Segoe UI</Font>
+    <Font Id="1" Height="-24" Weight="500" Foreground="windowtext" Background="window">Segoe UI</Font>
+    <Font Id="2" Height="-22" Weight="500" Foreground="windowtext" Background="window">Segoe UI</Font>
+    <Font Id="3" Height="-12" Weight="500" Foreground="windowtext" Background="window">Segoe UI</Font>
 
-    <Window Width="600" Height="450" HexStyle="100a0000" FontId="0" Caption="#(loc.Caption)">
+    <Font Id="4" Height="-26" Weight="700" Foreground="1a1a1a" Background="d5e9ff">Segoe UI</Font>
+    <Font Id="5" Height="-16" Weight="500" Foreground="1a1a1a" Background="d5e9ff">Segoe UI</Font>
+    <Font Id="6" Height="-20" Weight="700" Foreground="windowtext" Background="window">Segoe UI</Font>
+    <Window Width="680" Height="380" HexStyle="100a0000" FontId="0" Caption="#(loc.Caption)" IconFile="product.ico">
         <Page Name="Help">
             <Label X="80" Y="11" Width="-11" Height="32" FontId="1" DisablePrefix="yes">#(loc.Title)</Label>
             <ImageControl X="11" Y="11" Width="64" Height="64" ImageFile="logo.png"/>
             <Label X="11" Y="80" Width="-11" Height="32" FontId="2" DisablePrefix="yes">#(loc.HelpHeader)</Label>
             <Label X="11" Y="121" Width="-11" Height="-35" FontId="3" DisablePrefix="yes">#(loc.HelpText)</Label>
-            <Button Name="HelpCloseButton" X="-11" Y="-11" Width="75" Height="23" TabStop="yes" FontId="0">
+            <Button Name="HelpCloseButton" X="-11" Y="-11" Width="100" Height="36" TabStop="yes" FontId="0">
                 <Text>#(loc.HelpCloseButton)</Text>
                 <CloseWindowAction />
             </Button>
         </Page>
         <Page Name="Loading">
-            <Label X="185" Y="11" Width="-11" Height="32" FontId="1" DisablePrefix="yes">#(loc.Title)</Label>
-            <ImageControl X="11" Y="11" Width="165" Height="400" ImageFile="logoside.png"/>
-            <Label X="185" Y="80" Width="-11" Height="30" FontId="3" DisablePrefix="yes">#(loc.VibeWareChecking)</Label>
-            <Progressbar Name="VibeWareLoadingProgress" X="185" Y="120" Width="-11" Height="16" HexStyle="00000008" />
-            <Label X="185" Y="50" Width="-11" Height="30" FontId="2" DisablePrefix="yes" Visible="no" Name="CheckingForUpdatesLabel" />
+            <ImageControl X="0" Y="0" Width="680" Height="122" ImageFile="VoiceDuckerBanner.bmp" />
+            <Label X="128" Y="25" Width="320" Height="42" FontId="4" DisablePrefix="yes">#(loc.Title)</Label>
+            <Label X="128" Y="74" Width="320" Height="32" FontId="5" DisablePrefix="yes">#(loc.VibeWareTagline)</Label>
+            <Label X="24" Y="165" Width="-24" Height="30" FontId="3" DisablePrefix="yes">#(loc.VibeWareChecking)</Label>
+            <Progressbar Name="VibeWareLoadingProgress" X="24" Y="205" Width="-24" Height="16" HexStyle="00000008" />
+            <Label X="24" Y="139" Width="-24" Height="30" FontId="2" DisablePrefix="yes" Visible="no" Name="CheckingForUpdatesLabel" />
         </Page>
         <Page Name="Install">
-            <Label X="185" Y="11" Width="-11" Height="32" FontId="1" DisablePrefix="yes">#(loc.Title)</Label>
-            <ImageControl X="11" Y="11" Width="165" Height="400" ImageFile="logoside.png"/>
-            <Label X="185" Y="50" Width="-11" Height="32" FontId="2" DisablePrefix="yes">#(loc.InstallHeader)</Label>
-            <Label X="185" Y="92" Width="-11" Height="35" FontId="3" DisablePrefix="yes" VisibleCondition="RuntimeVersion &gt;= MinimumRuntimeVersion AND VibeWareWinAppState = 1 AND VibeWarePythonState = 1">#(loc.VibeWareReady)</Label>
-            <Checkbox Name="VibeWareDotNetConsent" X="185" Y="130" Width="-11" Height="38" FontId="3" TabStop="yes" VisibleCondition="NOT (RuntimeVersion &gt;= MinimumRuntimeVersion)">#(loc.VibeWareDotNetConsent)</Checkbox>
-            <Checkbox Name="VibeWareWinAppConsent" X="185" Y="177" Width="-11" Height="38" FontId="3" TabStop="yes" VisibleCondition="VibeWareRequireWinApp = 1 AND VibeWareWinAppState = 0">#(loc.VibeWareWinAppConsent)</Checkbox>
-            <Label X="185" Y="177" Width="-11" Height="38" FontId="3" VisibleCondition="VibeWareRequireWinApp = 1 AND (VibeWareWinAppState = 2 OR VibeWareWinAppState = 3)">#(loc.VibeWareComponentUncertain)</Label>
-            <Checkbox Name="VibeWarePythonConsent" X="185" Y="224" Width="-11" Height="38" FontId="3" TabStop="yes" VisibleCondition="VibeWareRequirePython = 1 AND VibeWarePythonState = 0">#(loc.VibeWarePythonConsent)</Checkbox>
-            <Label X="185" Y="224" Width="-11" Height="38" FontId="3" VisibleCondition="VibeWareRequirePython = 1 AND (VibeWarePythonState = 2 OR VibeWarePythonState = 3)">#(loc.VibeWareComponentUncertain)</Label>
-            <Hypertext X="185" Y="275" Width="-11" Height="22" FontId="3" TabStop="yes">#(loc.ProductLink)</Hypertext>
+            <ImageControl X="0" Y="0" Width="680" Height="122" ImageFile="VoiceDuckerBanner.bmp" />
+            <Label X="128" Y="25" Width="320" Height="42" FontId="4" DisablePrefix="yes">#(loc.VibeWareInstallTitle)</Label>
+            <Label X="128" Y="74" Width="320" Height="32" FontId="5" DisablePrefix="yes">#(loc.VibeWareTagline)</Label>
+            <Label X="24" Y="137" Width="-24" Height="32" FontId="6" DisablePrefix="yes" VisibleCondition="RuntimeVersion AND VibeWareWinAppState = 1 AND VibeWarePythonState = 1">#(loc.VibeWareReadyHeading)</Label>
+            <Label X="24" Y="137" Width="-24" Height="32" FontId="6" DisablePrefix="yes" VisibleCondition="NOT (RuntimeVersion AND VibeWareWinAppState = 1 AND VibeWarePythonState = 1)">
+                <Text>#(loc.VibeWarePrepareHeading)</Text>
+                <Text Condition="NOT RuntimeVersion">#(loc.VibeWareDotNetHeading)</Text>
+            </Label>
+            <Label X="24" Y="180" Width="-24" Height="35" FontId="3" DisablePrefix="yes" VisibleCondition="RuntimeVersion AND VibeWareWinAppState = 1 AND VibeWarePythonState = 1">#(loc.VibeWareReady)</Label>
+            <Checkbox Name="VibeWareDotNetConsent" X="24" Y="174" Width="-24" Height="35" FontId="3" TabStop="yes" VisibleCondition="NOT RuntimeVersion">#(loc.VibeWareDotNetConsent)</Checkbox>
+            <Checkbox Name="VibeWareWinAppConsent" X="24" Y="215" Width="-24" Height="35" FontId="3" TabStop="yes" VisibleCondition="VibeWareRequireWinApp = 1 AND VibeWareWinAppState = 0">#(loc.VibeWareWinAppConsent)</Checkbox>
+            <Label X="24" Y="215" Width="-24" Height="35" FontId="3" VisibleCondition="VibeWareRequireWinApp = 1 AND (VibeWareWinAppState = 2 OR VibeWareWinAppState = 3)">#(loc.VibeWareComponentUncertain)</Label>
+            <Checkbox Name="VibeWarePythonConsent" X="24" Y="256" Width="-24" Height="35" FontId="3" TabStop="yes" VisibleCondition="VibeWareRequirePython = 1 AND VibeWarePythonState = 0">#(loc.VibeWarePythonConsent)</Checkbox>
+            <Label X="24" Y="256" Width="-24" Height="35" FontId="3" VisibleCondition="VibeWareRequirePython = 1 AND (VibeWarePythonState = 2 OR VibeWarePythonState = 3)">#(loc.VibeWareComponentUncertain)</Label>
+            <Hypertext X="24" Y="-12" Width="310" Height="24" FontId="3" TabStop="yes">#(loc.ProductLink)</Hypertext>
             <Hypertext Name="EulaHyperlink" X="185" Y="-111" Width="-11" Height="17" TabStop="yes" FontId="3" HideWhenDisabled="yes">#(loc.InstallLicenseLinkText)</Hypertext>
             <Label Name="InstallVersion" X="185" Y="-81" Width="-11" Height="17" FontId="3" DisablePrefix="yes" VisibleCondition="WixStdBAShowVersion">#(loc.InstallVersion)</Label>
             <Checkbox Name="EulaAcceptCheckbox" X="185" Y="-51" Width="-11" Height="17" TabStop="yes" FontId="3" HideWhenDisabled="yes">#(loc.InstallAcceptCheckbox)</Checkbox>
@@ -45,8 +54,8 @@
                 <Text>#(loc.InstallOptionsButton)</Text>
                 <ChangePageAction Page="Options" />
             </Button>
-            <Button Name="InstallButton" X="-91" Y="-11" Width="75" Height="23" TabStop="yes" FontId="0">#(loc.InstallInstallButton)</Button>
-            <Button Name="InstallCancelButton" X="-11" Y="-11" Width="75" Height="23" TabStop="yes" FontId="0">
+            <Button Name="InstallButton" X="-123" Y="-11" Width="135" Height="36" TabStop="yes" FontId="0">#(loc.InstallInstallButton)</Button>
+            <Button Name="InstallCancelButton" X="-11" Y="-11" Width="100" Height="36" TabStop="yes" FontId="0">
                 <Text>#(loc.InstallCancelButton)</Text>
                 <CloseWindowAction />
             </Button>
@@ -61,45 +70,48 @@
                 <Text>#(loc.OptionsBrowseButton)</Text>
                 <BrowseDirectoryAction VariableName="InstallFolder" />
             </Button>
-            <Button Name="OptionsOkButton" X="-91" Y="-11" Width="75" Height="23" TabStop="yes" FontId="0">
+            <Button Name="OptionsOkButton" X="-123" Y="-11" Width="100" Height="36" TabStop="yes" FontId="0">
                 <Text>#(loc.OptionsOkButton)</Text>
                 <ChangePageAction Page="Install" />
             </Button>
-            <Button Name="OptionsCancelButton" X="-11" Y="-11" Width="75" Height="23" TabStop="yes" FontId="0">
+            <Button Name="OptionsCancelButton" X="-11" Y="-11" Width="100" Height="36" TabStop="yes" FontId="0">
                 <Text>#(loc.OptionsCancelButton)</Text>
                 <ChangePageAction Page="Install" Cancel="yes" />
             </Button>
         </Page>
         <Page Name="Progress">
-            <Label X="80" Y="11" Width="-11" Height="32" FontId="1" DisablePrefix="yes">#(loc.Title)</Label>
-            <ImageControl X="11" Y="11" Width="64" Height="64" ImageFile="logo.png"/>
-            <Label X="11" Y="80" Width="-11" Height="30" FontId="2" DisablePrefix="yes">#(loc.ProgressHeader)</Label>
-            <Label X="11" Y="141" Width="70" Height="17" FontId="3" DisablePrefix="yes">#(loc.ProgressLabel)</Label>
-            <Label Name="OverallProgressPackageText" X="85" Y="141" Width="-11" Height="17" FontId="3" DisablePrefix="yes">#(loc.OverallProgressPackageText)</Label>
-            <Progressbar Name="OverallCalculatedProgressbar" X="11" Y="163" Width="-11" Height="20" />
-            <Button Name="ProgressCancelButton" X="-11" Y="-11" Width="75" Height="23" TabStop="yes" FontId="0">#(loc.ProgressCancelButton)</Button>
+            <ImageControl X="0" Y="0" Width="680" Height="122" ImageFile="VoiceDuckerBanner.bmp" />
+            <Label X="128" Y="25" Width="320" Height="42" FontId="4" DisablePrefix="yes">#(loc.Title)</Label>
+            <Label X="128" Y="74" Width="320" Height="32" FontId="5" DisablePrefix="yes">#(loc.VibeWareTagline)</Label>
+            <Label X="24" Y="142" Width="-11" Height="30" FontId="2" DisablePrefix="yes">#(loc.ProgressHeader)</Label>
+            <Label X="24" Y="196" Width="70" Height="17" FontId="3" DisablePrefix="yes">#(loc.ProgressLabel)</Label>
+            <Label Name="OverallProgressPackageText" X="98" Y="196" Width="-11" Height="17" FontId="3" DisablePrefix="yes">#(loc.OverallProgressPackageText)</Label>
+            <Progressbar Name="OverallCalculatedProgressbar" X="24" Y="225" Width="-11" Height="20" />
+            <Button Name="ProgressCancelButton" X="-11" Y="-11" Width="100" Height="36" TabStop="yes" FontId="0">#(loc.ProgressCancelButton)</Button>
         </Page>
         <Page Name="Modify">
-            <Label X="185" Y="11" Width="-11" Height="32" FontId="1" DisablePrefix="yes">#(loc.Title)</Label>
-            <ImageControl X="11" Y="11" Width="165" Height="400" ImageFile="logoside.png"/>
-            <Label X="185" Y="50" Width="-11" Height="30" FontId="2" DisablePrefix="yes">#(loc.ModifyHeader)</Label>
-            <Checkbox Name="VibeWareModifyDotNetConsent" X="185" Y="130" Width="-11" Height="38" FontId="3" TabStop="yes" VisibleCondition="NOT (RuntimeVersion &gt;= MinimumRuntimeVersion)">#(loc.VibeWareDotNetConsent)</Checkbox>
-            <Checkbox Name="VibeWareModifyWinAppConsent" X="185" Y="177" Width="-11" Height="38" FontId="3" TabStop="yes" VisibleCondition="VibeWareRequireWinApp = 1 AND VibeWareWinAppState = 0">#(loc.VibeWareWinAppConsent)</Checkbox>
-            <Label X="185" Y="177" Width="-11" Height="38" FontId="3" VisibleCondition="VibeWareRequireWinApp = 1 AND (VibeWareWinAppState = 2 OR VibeWareWinAppState = 3)">#(loc.VibeWareComponentUncertain)</Label>
-            <Checkbox Name="VibeWareModifyPythonConsent" X="185" Y="224" Width="-11" Height="38" FontId="3" TabStop="yes" VisibleCondition="VibeWareRequirePython = 1 AND VibeWarePythonState = 0">#(loc.VibeWarePythonConsent)</Checkbox>
-            <Label X="185" Y="224" Width="-11" Height="38" FontId="3" VisibleCondition="VibeWareRequirePython = 1 AND (VibeWarePythonState = 2 OR VibeWarePythonState = 3)">#(loc.VibeWareComponentUncertain)</Label>
+            <ImageControl X="0" Y="0" Width="680" Height="122" ImageFile="VoiceDuckerBanner.bmp" />
+            <Label X="128" Y="25" Width="320" Height="42" FontId="4" DisablePrefix="yes">#(loc.VibeWareManageTitle)</Label>
+            <Label X="128" Y="74" Width="320" Height="32" FontId="5" DisablePrefix="yes">#(loc.VibeWareTagline)</Label>
+            <Label X="24" Y="130" Width="-24" Height="24" FontId="3" DisablePrefix="yes">#(loc.VibeWareManagePrompt)</Label>
+            <Checkbox Name="VibeWareModifyDotNetConsent" X="24" Y="157" Width="-24" Height="28" FontId="3" TabStop="yes" VisibleCondition="NOT RuntimeVersion">#(loc.VibeWareDotNetConsent)</Checkbox>
+            <Checkbox Name="VibeWareModifyWinAppConsent" X="24" Y="188" Width="-24" Height="28" FontId="3" TabStop="yes" VisibleCondition="VibeWareRequireWinApp = 1 AND VibeWareWinAppState = 0">#(loc.VibeWareWinAppConsent)</Checkbox>
+            <Label X="24" Y="188" Width="-24" Height="28" FontId="3" VisibleCondition="VibeWareRequireWinApp = 1 AND (VibeWareWinAppState = 2 OR VibeWareWinAppState = 3)">#(loc.VibeWareComponentUncertain)</Label>
+            <Checkbox Name="VibeWareModifyPythonConsent" X="24" Y="219" Width="-24" Height="28" FontId="3" TabStop="yes" VisibleCondition="VibeWareRequirePython = 1 AND VibeWarePythonState = 0">#(loc.VibeWarePythonConsent)</Checkbox>
+            <Label X="24" Y="219" Width="-24" Height="28" FontId="3" VisibleCondition="VibeWareRequirePython = 1 AND (VibeWarePythonState = 2 OR VibeWarePythonState = 3)">#(loc.VibeWareComponentUncertain)</Label>
             <Button Name="ModifyUpdateButton" X="11" Y="-11" Width="200" Height="23" TabStop="yes" FontId="0" EnableCondition="WixStdBAUpdateAvailable" HideWhenDisabled="yes">#(loc.UpdateButton)</Button>
-            <Button Name="RepairButton" X="-171" Y="-11" Width="75" Height="23" TabStop="yes" FontId="0" HideWhenDisabled="yes">#(loc.ModifyRepairButton)</Button>
-            <Button Name="UninstallButton" X="-91" Y="-11" Width="75" Height="23" TabStop="yes" FontId="0">#(loc.ModifyUninstallButton)</Button>
-            <Button Name="ModifyCancelButton" X="-11" Y="-11" Width="75" Height="23" TabStop="yes" FontId="0">
+            <Button Name="RepairButton" X="24" Y="255" Width="300" Height="65" TabStop="yes" FontId="0" HideWhenDisabled="yes">#(loc.ModifyRepairButton)</Button>
+            <Button Name="UninstallButton" X="356" Y="255" Width="300" Height="65" TabStop="yes" FontId="0">#(loc.ModifyUninstallButton)</Button>
+            <Button Name="ModifyCancelButton" X="-11" Y="-11" Width="100" Height="36" TabStop="yes" FontId="0">
                 <Text>#(loc.ModifyCancelButton)</Text>
                 <CloseWindowAction />
             </Button>
         </Page>
         <Page Name="Success">
-            <Label X="185" Y="11" Width="-11" Height="32" FontId="1" DisablePrefix="yes">#(loc.Title)</Label>
-            <ImageControl X="11" Y="11" Width="165" Height="400" ImageFile="logoside.png"/>
-            <Label X="185" Y="50" Width="-11" Height="30" FontId="2" DisablePrefix="yes">
+            <ImageControl X="0" Y="0" Width="680" Height="122" ImageFile="VoiceDuckerBanner.bmp" />
+            <Label X="128" Y="25" Width="320" Height="42" FontId="4" DisablePrefix="yes">#(loc.Title)</Label>
+            <Label X="128" Y="74" Width="320" Height="32" FontId="5" DisablePrefix="yes">#(loc.VibeWareTagline)</Label>
+            <Label X="24" Y="139" Width="-24" Height="30" FontId="2" DisablePrefix="yes">
                 <Text>#(loc.SuccessHeader)</Text>
                 <Text Condition="WixBundleAction = 2">#(loc.SuccessLayoutHeader)</Text>
                 <Text Condition="WixBundleAction = 3">#(loc.SuccessUnsafeUninstallHeader)</Text>
@@ -109,22 +121,23 @@
                 <Text Condition="WixBundleAction = 7">#(loc.SuccessModifyHeader)</Text>
                 <Text Condition="WixBundleAction = 8">#(loc.SuccessRepairHeader)</Text>
             </Label>
-            <Checkbox Name="VibeWareStartCheckbox" X="185" Y="110" Width="-11" Height="25" TabStop="yes" FontId="3" VisibleCondition="WixBundleAction = 6 OR WixBundleAction = 7 OR WixBundleAction = 8">#(loc.VibeWareStartCheckbox)</Checkbox>
-            <Button Name="VibeWareFinishButton" X="-11" Y="-11" Width="75" Height="23" TabStop="yes" FontId="0" VisibleCondition="WixBundleAction = 6 OR WixBundleAction = 7 OR WixBundleAction = 8">#(loc.VibeWareFinish)</Button>
+            <Checkbox Name="VibeWareStartCheckbox" X="24" Y="196" Width="-24" Height="25" TabStop="yes" FontId="3" VisibleCondition="WixBundleAction = 6 OR WixBundleAction = 7 OR WixBundleAction = 8">#(loc.VibeWareStartCheckbox)</Checkbox>
+            <Button Name="VibeWareFinishButton" X="-11" Y="-11" Width="100" Height="36" TabStop="yes" FontId="0" VisibleCondition="WixBundleAction = 6 OR WixBundleAction = 7 OR WixBundleAction = 8">#(loc.VibeWareFinish)</Button>
             <Label X="185" Y="-51" Width="400" Height="34" FontId="3" DisablePrefix="yes" VisibleCondition="WixStdBARestartRequired">
                 <Text>#(loc.SuccessRestartText)</Text>
                 <Text Condition="WixBundleAction = 3">#(loc.SuccessUninstallRestartText)</Text>
             </Label>
-            <Button Name="SuccessRestartButton" X="-91" Y="-11" Width="75" Height="23" TabStop="yes" FontId="0" HideWhenDisabled="yes">#(loc.SuccessRestartButton)</Button>
-            <Button Name="SuccessCloseButton" X="-11" Y="-11" Width="75" Height="23" TabStop="yes" FontId="0" VisibleCondition="NOT (WixBundleAction = 6 OR WixBundleAction = 7 OR WixBundleAction = 8)">
+            <Button Name="SuccessRestartButton" X="-123" Y="-11" Width="100" Height="36" TabStop="yes" FontId="0" HideWhenDisabled="yes">#(loc.SuccessRestartButton)</Button>
+            <Button Name="SuccessCloseButton" X="-11" Y="-11" Width="100" Height="36" TabStop="yes" FontId="0" VisibleCondition="NOT (WixBundleAction = 6 OR WixBundleAction = 7 OR WixBundleAction = 8)">
                 <Text>#(loc.SuccessCloseButton)</Text>
                 <CloseWindowAction />
             </Button>
         </Page>
         <Page Name="Failure">
-            <Label X="185" Y="11" Width="-11" Height="32" FontId="1" DisablePrefix="yes">#(loc.Title)</Label>
-            <ImageControl X="11" Y="11" Width="165" Height="400" ImageFile="logoside.png"/>
-            <Label X="185" Y="50" Width="-11" Height="30" FontId="2" DisablePrefix="yes">
+            <ImageControl X="0" Y="0" Width="680" Height="122" ImageFile="VoiceDuckerBanner.bmp" />
+            <Label X="128" Y="25" Width="320" Height="42" FontId="4" DisablePrefix="yes">#(loc.Title)</Label>
+            <Label X="128" Y="74" Width="320" Height="32" FontId="5" DisablePrefix="yes">#(loc.VibeWareTagline)</Label>
+            <Label X="24" Y="139" Width="-24" Height="30" FontId="2" DisablePrefix="yes">
                 <Text>#(loc.FailureHeader)</Text>
                 <Text Condition="WixBundleAction = 2">#(loc.FailureLayoutHeader)</Text>
                 <Text Condition="WixBundleAction = 3">#(loc.FailureUnsafeUninstallHeader)</Text>
@@ -134,11 +147,11 @@
                 <Text Condition="WixBundleAction = 7">#(loc.FailureModifyHeader)</Text>
                 <Text Condition="WixBundleAction = 8">#(loc.FailureRepairHeader)</Text>
             </Label>
-            <Hypertext Name="FailureLogFileLink" X="185" Y="121" Width="-11" Height="68" FontId="3" TabStop="yes" HideWhenDisabled="yes">#(loc.FailureHyperlinkLogText)</Hypertext>
-            <Hypertext Name="FailureMessageText" X="185" Y="-115" Width="-11" Height="80" FontId="3" TabStop="yes" HideWhenDisabled="yes" />
+            <Hypertext Name="FailureLogFileLink" X="24" Y="178" Width="-24" Height="42" FontId="3" TabStop="yes" HideWhenDisabled="yes">#(loc.FailureHyperlinkLogText)</Hypertext>
+            <Hypertext Name="FailureMessageText" X="24" Y="-115" Width="-24" Height="54" FontId="3" TabStop="yes" HideWhenDisabled="yes" />
             <Label X="185" Y="-57" Width="-11" Height="80" FontId="3" DisablePrefix="yes" VisibleCondition="WixStdBARestartRequired">#(loc.FailureRestartText)</Label>
-            <Button Name="FailureRestartButton" X="-91" Y="-11" Width="75" Height="23" TabStop="yes" FontId="0" HideWhenDisabled="yes">#(loc.FailureRestartButton)</Button>
-            <Button Name="FailureCloseButton" X="-11" Y="-11" Width="75" Height="23" TabStop="yes" FontId="0">
+            <Button Name="FailureRestartButton" X="-123" Y="-11" Width="100" Height="36" TabStop="yes" FontId="0" HideWhenDisabled="yes">#(loc.FailureRestartButton)</Button>
+            <Button Name="FailureCloseButton" X="-11" Y="-11" Width="100" Height="36" TabStop="yes" FontId="0">
                 <Text>#(loc.FailureCloseButton)</Text>
                 <CloseWindowAction />
             </Button>

@@ -2,6 +2,7 @@
 // Shared installer callbacks for per-user VibeWare applications.
 #include <windows.h>
 #include <commctrl.h>
+#include <dwmapi.h>
 #include <shlobj.h>
 #include <userenv.h>
 #include <atomic>
@@ -32,7 +33,45 @@
 
 namespace {
 HMODULE moduleHandle = nullptr;
+bool useDarkAppearance = false;
+bool useHighContrastAppearance = false;
 using namespace vibeware::prerequisites;
+
+// WiX extracts its theme beside this DLL before the bootstrapper window opens.
+// Select a private copy for this launch according to Windows accessibility settings.
+HRESULT SelectSystemAppearance(HMODULE module) {
+    HIGHCONTRASTW settings{};
+    settings.cbSize = sizeof(settings);
+    const bool highContrast = SystemParametersInfoW(SPI_GETHIGHCONTRAST, sizeof(settings), &settings, 0) &&
+        (settings.dwFlags & HCF_HIGHCONTRASTON) != 0;
+    useHighContrastAppearance = highContrast;
+    DWORD isLight = 1;
+    DWORD dataSize = sizeof(isLight);
+    if (!highContrast) {
+        RegGetValueW(HKEY_CURRENT_USER, L"Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
+            L"AppsUseLightTheme", RRF_RT_REG_DWORD, nullptr, &isLight, &dataSize);
+    }
+    useDarkAppearance = !highContrast && isLight == 0;
+    if (!highContrast && isLight != 0) return S_OK;
+
+    wchar_t filename[32768]{};
+    DWORD length = GetModuleFileNameW(module, filename, ARRAYSIZE(filename));
+    if (!length || length >= ARRAYSIZE(filename)) return HRESULT_FROM_WIN32(GetLastError());
+    std::wstring folder(filename, length);
+    const size_t separator = folder.find_last_of(L"\\/");
+    if (separator == std::wstring::npos) return E_FAIL;
+    folder.resize(separator + 1);
+    const std::wstring source = folder + (highContrast ? L"thm.contrast.xml" : L"thm.dark.xml");
+    const std::wstring target = folder + L"thm.xml";
+    const std::wstring staging = folder + L"thm.system.xml";
+    if (!CopyFileW(source.c_str(), staging.c_str(), TRUE)) return HRESULT_FROM_WIN32(GetLastError());
+    if (!MoveFileExW(staging.c_str(), target.c_str(), MOVEFILE_REPLACE_EXISTING)) {
+        const HRESULT error = HRESULT_FROM_WIN32(GetLastError());
+        DeleteFileW(staging.c_str());
+        return error;
+    }
+    return S_OK;
+}
 
 RuntimeRequirement Requirement() {
     RuntimeRequirement result{};
@@ -67,6 +106,10 @@ public:
         const HRESULT result = CBalBaseBAFunctions::OnCreate(engine, command);
         if (FAILED(result)) return result;
         if (command) display_ = command->display;
+        if (display_ == BOOTSTRAPPER_DISPLAY_FULL) {
+            const HRESULT appearance = SelectSystemAppearance(moduleHandle);
+            if (FAILED(appearance)) return appearance;
+        }
         message_ = RegisterWindowMessageW(L"VibeWare.Setup.PrerequisitesUpdated.7D593B45");
         return message_ ? S_OK : HRESULT_FROM_WIN32(GetLastError());
     }
@@ -80,11 +123,36 @@ public:
         const HRESULT result = CBalBaseBAFunctions::OnThemeLoaded(window);
         if (FAILED(result)) return result;
         themeWindow_.store(window);
+        if (!useHighContrastAppearance) {
+            const BOOL enabled = useDarkAppearance ? TRUE : FALSE;
+            const COLORREF caption = useDarkAppearance ? RGB(38, 34, 34) : RGB(245, 245, 245);
+            const COLORREF title = useDarkAppearance ? RGB(245, 245, 245) : RGB(22, 22, 22);
+            DwmSetWindowAttribute(window, DWMWA_USE_IMMERSIVE_DARK_MODE, &enabled, sizeof(enabled));
+            DwmSetWindowAttribute(window, DWMWA_CAPTION_COLOR, &caption, sizeof(caption));
+            DwmSetWindowAttribute(window, DWMWA_TEXT_COLOR, &title, sizeof(title));
+        }
         UpdateInstallButton();
         return S_OK;
     }
-    STDMETHODIMP WndProc(HWND, UINT message, WPARAM, LPARAM, BOOL* processed, LRESULT* result) override {
+    STDMETHODIMP WndProc(HWND, UINT message, WPARAM, LPARAM parameter, BOOL* processed, LRESULT* result) override {
         if (message == message_) { UpdateInstallButton(); *processed = TRUE; *result = 0; }
+        if (useDarkAppearance && message == WM_NOTIFY && parameter) {
+            auto* header = reinterpret_cast<NMHDR*>(parameter);
+            wchar_t windowClass[32]{};
+            if (header->code == static_cast<UINT>(NM_CUSTOMDRAW) && GetClassNameW(header->hwndFrom, windowClass, ARRAYSIZE(windowClass)) &&
+                wcscmp(windowClass, L"SysLink") == 0) {
+                auto* drawing = reinterpret_cast<NMCUSTOMDRAW*>(parameter);
+                if (drawing->dwDrawStage == CDDS_PREPAINT) {
+                    *processed = TRUE;
+                    *result = CDRF_NOTIFYITEMDRAW;
+                } else if (drawing->dwDrawStage == CDDS_ITEMPREPAINT) {
+                    SetTextColor(drawing->hdc, RGB(151, 205, 255));
+                    SetBkMode(drawing->hdc, TRANSPARENT);
+                    *processed = TRUE;
+                    *result = CDRF_NEWFONT;
+                }
+            }
+        }
         return S_OK;
     }
     STDMETHODIMP OnThemeControlLoading(LPCWSTR name, BOOL* processed, WORD* id, DWORD*) override {
@@ -105,7 +173,16 @@ public:
         }
         else if (wcscmp(name, L"RepairButton") == 0) {
             repair_ = window;
-            if (!SetWindowSubclass(window, InstallButtonSubclass, 1, reinterpret_cast<DWORD_PTR>(this))) return E_FAIL;
+            if (!SetWindowSubclass(window, InstallButtonSubclass, 2, reinterpret_cast<DWORD_PTR>(this))) return E_FAIL;
+        }
+        else if (wcscmp(name, L"UninstallButton") == 0) {
+            if (!SetWindowSubclass(window, InstallButtonSubclass, 3, reinterpret_cast<DWORD_PTR>(this))) return E_FAIL;
+        }
+        else if (useDarkAppearance && (wcscmp(name, L"InstallCancelButton") == 0 ||
+                 wcscmp(name, L"ModifyCancelButton") == 0 || wcscmp(name, L"ProgressCancelButton") == 0 ||
+                 wcscmp(name, L"SuccessCloseButton") == 0 || wcscmp(name, L"FailureCloseButton") == 0 ||
+                 wcscmp(name, L"OptionsCancelButton") == 0 || wcscmp(name, L"HelpCloseButton") == 0)) {
+            if (!SetWindowSubclass(window, InstallButtonSubclass, 4, reinterpret_cast<DWORD_PTR>(this))) return E_FAIL;
         }
         UpdateInstallButton();
         return S_OK;
@@ -131,14 +208,21 @@ public:
             (pythonState_ == PythonState::Compatible || pythonConsent_);
         return S_OK;
     }
-    STDMETHODIMP OnPlanPackageBegin(LPCWSTR id, BOOTSTRAPPER_PACKAGE_STATE, BOOL, BOOTSTRAPPER_PACKAGE_CONDITION_RESULT,
+    STDMETHODIMP OnPlanPackageBegin(LPCWSTR id, BOOTSTRAPPER_PACKAGE_STATE packageState, BOOL, BOOTSTRAPPER_PACKAGE_CONDITION_RESULT,
         BOOTSTRAPPER_PACKAGE_CONDITION_RESULT, BOOTSTRAPPER_REQUEST_STATE, BOOTSTRAPPER_CACHE_TYPE,
         BOOTSTRAPPER_REQUEST_STATE* request, BOOTSTRAPPER_CACHE_TYPE*, BOOL* cancel) override {
         LONGLONG action = 0;
         if (!id || FAILED(m_pEngine->GetVariableNumeric(L"WixBundleAction", &action))) { *cancel = TRUE; return S_OK; }
         action_ = static_cast<BOOTSTRAPPER_ACTION>(action);
-        if ((action_ == BOOTSTRAPPER_ACTION_INSTALL || action_ == BOOTSTRAPPER_ACTION_MODIFY || action_ == BOOTSTRAPPER_ACTION_REPAIR) && !approved_) {
+        const bool requiresPrerequisites = action_ == BOOTSTRAPPER_ACTION_INSTALL ||
+            action_ == BOOTSTRAPPER_ACTION_MODIFY || action_ == BOOTSTRAPPER_ACTION_REPAIR;
+        if (requiresPrerequisites && !approved_) {
             *request = BOOTSTRAPPER_REQUEST_STATE_NONE; *cancel = TRUE; return S_OK;
+        }
+        // Skip the machine cache as well as execution for a compatible shared runtime.
+        if (requiresPrerequisites && packageState == BOOTSTRAPPER_PACKAGE_STATE_PRESENT && wcscmp(id, L"DotNetRuntime") == 0) {
+            *request = BOOTSTRAPPER_REQUEST_STATE_NONE;
+            return S_OK;
         }
         if (wcscmp(id, L"SharedWindowsAppRuntime") == 0)
             *request = runtimeConsent_ && (action_ == BOOTSTRAPPER_ACTION_INSTALL || action_ == BOOTSTRAPPER_ACTION_MODIFY || action_ == BOOTSTRAPPER_ACTION_REPAIR) ? BOOTSTRAPPER_REQUEST_STATE_PRESENT : BOOTSTRAPPER_REQUEST_STATE_NONE;
@@ -180,9 +264,78 @@ private:
         if (SUCCEEDED(result)) result = m_pEngine->SetVariableNumeric(L"VibeWarePythonState", static_cast<LONGLONG>(pythonState_));
         return result;
     }
+    static void PaintActionButton(HWND window, HDC dc, UINT_PTR id) {
+        RECT bounds{};
+        GetClientRect(window, &bounds);
+        const bool enabled = IsWindowEnabled(window) != FALSE;
+        COLORREF fill = id == 1 ? RGB(164, 62, 4) : id == 2 ? RGB(223, 240, 255) : RGB(255, 232, 231);
+        COLORREF ink = id == 1 ? RGB(255, 255, 255) : id == 2 ? RGB(20, 47, 80) : RGB(132, 35, 34);
+        if (useDarkAppearance) {
+            fill = id == 1 ? RGB(255, 186, 136) : id == 2 ? RGB(37, 57, 77) : id == 3 ? RGB(77, 42, 44) : RGB(47, 47, 53);
+            ink = id == 1 ? RGB(35, 23, 18) : RGB(247, 247, 247);
+        }
+        if (!enabled) { fill = GetSysColor(COLOR_BTNFACE); ink = GetSysColor(COLOR_GRAYTEXT); }
+        const int dpi = static_cast<int>(GetDpiForWindow(window));
+        const int rounding = MulDiv(9, dpi, 96);
+        HBRUSH brush = CreateSolidBrush(fill);
+        HPEN pen = CreatePen(PS_SOLID, 1, id == 4 && enabled ? RGB(150, 150, 155) : fill);
+        const HGDIOBJ oldBrush = SelectObject(dc, brush);
+        const HGDIOBJ oldPen = SelectObject(dc, pen);
+        RoundRect(dc, bounds.left, bounds.top, bounds.right, bounds.bottom, rounding, rounding);
+        SelectObject(dc, oldBrush);
+        SelectObject(dc, oldPen);
+        DeleteObject(brush);
+        DeleteObject(pen);
+        wchar_t caption[512]{};
+        GetWindowTextW(window, caption, ARRAYSIZE(caption));
+        std::wstring text(caption);
+        const size_t ampersand = text.find(L'&');
+        if (ampersand != std::wstring::npos) text.erase(ampersand, 1);
+        SetTextColor(dc, ink);
+        SetBkMode(dc, TRANSPARENT);
+        HFONT font = reinterpret_cast<HFONT>(SendMessageW(window, WM_GETFONT, 0, 0));
+        HGDIOBJ previousFont = font ? SelectObject(dc, font) : nullptr;
+        if (id == 1 || id == 4) {
+            DrawTextW(dc, text.c_str(), -1, &bounds, DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS | DT_NOPREFIX);
+        } else {
+            const int padding = MulDiv(14, dpi, 96);
+            const int iconWidth = MulDiv(32, dpi, 96);
+            RECT iconBounds{bounds.left + padding, bounds.top, bounds.left + padding + iconWidth, bounds.bottom};
+            HFONT icon = CreateFontW(-MulDiv(22, dpi, 96), 0, 0, 0, FW_NORMAL, FALSE, FALSE, FALSE,
+                DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, DEFAULT_QUALITY, DEFAULT_PITCH, L"Segoe MDL2 Assets");
+            if (icon) {
+                HGDIOBJ prior = SelectObject(dc, icon);
+                DrawTextW(dc, id == 2 ? L"\uE90F" : L"\uE74D", -1, &iconBounds, DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
+                SelectObject(dc, prior);
+                DeleteObject(icon);
+            }
+            RECT textBounds{iconBounds.right + padding / 2, bounds.top + padding / 2, bounds.right - padding, bounds.bottom - padding / 2};
+            const size_t separator = text.find(L'|');
+            if (separator != std::wstring::npos) text[separator] = L'\n';
+            DrawTextW(dc, text.c_str(), -1, &textBounds, DT_LEFT | DT_VCENTER | DT_WORDBREAK | DT_NOPREFIX);
+        }
+        if (previousFont) SelectObject(dc, previousFont);
+        if (GetFocus() == window) {
+            RECT focus = bounds;
+            InflateRect(&focus, -MulDiv(4, dpi, 96), -MulDiv(4, dpi, 96));
+            DrawFocusRect(dc, &focus);
+        }
+    }
     static LRESULT CALLBACK InstallButtonSubclass(HWND window, UINT message, WPARAM wParam, LPARAM lParam, UINT_PTR id, DWORD_PTR reference) {
         auto* self = reinterpret_cast<VibeWareBAFunctions*>(reference);
+        if (!useHighContrastAppearance && message == WM_PAINT) {
+            PAINTSTRUCT paint{};
+            HDC dc = BeginPaint(window, &paint);
+            if (dc) PaintActionButton(window, dc, id);
+            EndPaint(window, &paint);
+            return 0;
+        }
+        if (!useHighContrastAppearance && message == WM_PRINTCLIENT) {
+            PaintActionButton(window, reinterpret_cast<HDC>(wParam), id);
+            return 0;
+        }
         const LRESULT result = DefSubclassProc(window, message, wParam, lParam);
+        if (message == WM_SETFOCUS || message == WM_KILLFOCUS || message == WM_ENABLE || message == WM_SETTEXT) InvalidateRect(window, nullptr, TRUE);
         if ((message == WM_SHOWWINDOW || message == WM_ENABLE) && wParam && self) {
             const HWND parent = self->themeWindow_.load();
             if (parent) PostMessageW(parent, self->message_, 0, 0);
