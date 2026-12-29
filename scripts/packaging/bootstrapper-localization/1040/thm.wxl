@@ -33,7 +33,8 @@
   <String Id="ModifyCancelButton" Value="&amp;Annulla" />
   <String Id="SuccessHeader" Value="Operazione completata" />
   <String Id="SuccessCacheHeader" Value="Preparazione completata" />
-  <String Id="SuccessInstallHeader" Value="Installazione completata" />
+  <String Id="SetupInstalledMessage" Value="[WixBundleName] è stato installato con successo." />
+  <String Id="SetupCompletionLink" Value="&lt;a href=&quot;[ProductHomeUrl]&quot;&gt;Visita il sito per assistenza e supporto&lt;/a&gt;" />
   <String Id="SuccessLayoutHeader" Value="Preparazione completata" />
   <String Id="SuccessModifyHeader" Value="Modifica completata" />
   <String Id="SuccessRepairHeader" Value="Riparazione completata" />

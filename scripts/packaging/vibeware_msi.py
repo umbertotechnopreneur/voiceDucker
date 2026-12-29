@@ -139,7 +139,9 @@ def add_installer_ui(root, *, payload, executable, output, home_url, logo, archi
             "VibeWareReady": {"Ready": (20, 112, 330, 30), "ProductLink": (20, 178, 190, 17), "Install": (220, 175, 65, 20), "Cancel": (293, 175, 60, 20)},
             "VibeWareMissingRuntime": {"Runtime": (28, 84, 312, 24), "RuntimeMissing": (28, 109, 312, 30), "ProductLink": (20, 178, 190, 17), "Close": (293, 175, 60, 20)},
             "VibeWareProgress": {"Runtime": (20, 78, 330, 24), "RuntimeInstalled": (20, 78, 330, 24), "ProductLink": (20, 178, 190, 17), "Status": (20, 104, 330, 16), "Progress": (20, 130, 330, 10), "Divider": (0, 168, 370, 0), "Cancel": (293, 175, 60, 20)},
-            "VibeWareInstalled": {"Details": (20, 112, 330, 28), "Launch": (20, 176, 190, 18), "Divider": (0, 168, 370, 0), "Finish": (293, 175, 60, 20)},
+            "VibeWareInstalled": {"Details": (20, 103, 330, 28), "Maintained": (20, 103, 330, 28),
+                                  "Launch": (20, 151, 245, 18), "Divider": (0, 145, 370, 0),
+                                  "SupportWebsite": (20, 178, 250, 17), "Finish": (293, 175, 60, 20)},
             "VibeWareMaintenance": {"RepairHelp": (50, 107, 118, 28), "Repair": (50, 135, 72, 17), "RemoveHelp": (224, 107, 118, 28), "Remove": (224, 135, 72, 17), "Cancel": (293, 175, 60, 20)},
             "VibeWareConfirm": {"ConfirmText": (20, 99, 330, 35), "Confirm": (220, 175, 65, 20), "Cancel": (293, 175, 60, 20)},
         }
@@ -156,7 +158,7 @@ def add_installer_ui(root, *, payload, executable, output, home_url, logo, archi
                 control = dialog.find(f"{WIX}Control[@Id='{item}']")
                 if control is not None and item not in layout:
                     dialog.remove(control)
-            art_height = "145" if name == "VibeWareMissingRuntime" else "169"
+            art_height = "145" if name in ("VibeWareMissingRuntime", "VibeWareInstalled") else "169"
             art = ET.Element(WIX + "Control", Id="Banner", Type="Bitmap", X="0", Y="0", Width="370", Height=art_height, Text="VoiceDucker" + pages[name], TabSkip="no")
             dialog.insert(0, art)
             if name == "VibeWareMissingRuntime":

@@ -117,9 +117,11 @@ VBWR E -->
       <Dialog Id="VibeWareInstalled" Width="320" Height="148" Title="[ProductName] Setup">
         <Control Id="Logo" Type="Icon" X="18" Y="23" Width="44" Height="44" Text="VibeWareSetupIcon" />
         <Control Id="Heading" Type="Text" X="76" Y="21" Width="226" Height="24" NoPrefix="yes" Text="{\VibeWareInstallerHeading}Installation complete" />
-        <Control Id="Details" Type="Text" X="76" Y="51" Width="226" Height="30" NoPrefix="yes" Text="{\VibeWareInstallerFont}[ProductName] [ProductVersion] was installed successfully." />
+        <Control Id="Details" Type="Text" X="76" Y="51" Width="226" Height="30" NoPrefix="yes" Hidden="yes" ShowCondition="NOT Installed" Text="{\VibeWareInstallerFont}[ProductName] was installed successfully." />
+        <Control Id="Maintained" Type="Text" X="76" Y="51" Width="226" Height="30" NoPrefix="yes" Hidden="yes" ShowCondition="Installed" Text="{\VibeWareInstallerFont}[ProductName] is ready." />
         <Control Id="Launch" Type="CheckBox" X="76" Y="83" Width="226" Height="18" Property="VIBEWARE_START_ON_FINISH" CheckBoxValue="1" Text="{\VibeWareInstallerFont}Launch the program" />
         <Control Id="Divider" Type="Line" X="0" Y="112" Width="320" Height="0" />
+        <Control Id="SupportWebsite" Type="Hyperlink" X="18" Y="124" Width="224" Height="16" Text="&lt;a href=&quot;[ARPURLINFOABOUT]&quot;&gt;Visit the website for help and support&lt;/a&gt;" />
         <Control Id="Finish" Type="PushButton" X="246" Y="122" Width="56" Height="17" Default="yes" Text="Finish">
           <Publish Event="DoAction" Value="VibeWareStartApplication" Order="1" Condition='VIBEWARE_START_ON_FINISH = "1" AND UILevel = 5 AND NOT (REMOVE = "ALL")' />
           <Publish Event="EndDialog" Value="Return" Order="2" />
