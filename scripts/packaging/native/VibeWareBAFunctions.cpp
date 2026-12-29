@@ -268,17 +268,23 @@ private:
         RECT bounds{};
         GetClientRect(window, &bounds);
         const bool enabled = IsWindowEnabled(window) != FALSE;
-        COLORREF fill = id == 1 ? RGB(164, 62, 4) : id == 2 ? RGB(223, 240, 255) : RGB(255, 232, 231);
-        COLORREF ink = id == 1 ? RGB(255, 255, 255) : id == 2 ? RGB(20, 47, 80) : RGB(132, 35, 34);
-        if (useDarkAppearance) {
-            fill = id == 1 ? RGB(255, 186, 136) : id == 2 ? RGB(37, 57, 77) : id == 3 ? RGB(77, 42, 44) : RGB(47, 47, 53);
-            ink = id == 1 ? RGB(35, 23, 18) : RGB(247, 247, 247);
+        const COLORREF surface = useDarkAppearance ? RGB(34, 34, 38) : GetSysColor(COLOR_WINDOW);
+        const COLORREF outline = useDarkAppearance ? RGB(132, 132, 140) : RGB(150, 150, 155);
+        COLORREF fill = surface;
+        COLORREF ink = useDarkAppearance ? RGB(247, 247, 247) : GetSysColor(COLOR_WINDOWTEXT);
+        if (id == 1 && enabled) {
+            fill = useDarkAppearance ? RGB(255, 186, 136) : RGB(164, 62, 4);
+            ink = useDarkAppearance ? RGB(35, 23, 18) : RGB(255, 255, 255);
+        } else if (!enabled) {
+            ink = useDarkAppearance ? RGB(166, 166, 174) : GetSysColor(COLOR_GRAYTEXT);
         }
-        if (!enabled) { fill = GetSysColor(COLOR_BTNFACE); ink = GetSysColor(COLOR_GRAYTEXT); }
         const int dpi = static_cast<int>(GetDpiForWindow(window));
         const int rounding = MulDiv(9, dpi, 96);
+        HBRUSH surfaceBrush = CreateSolidBrush(surface);
+        FillRect(dc, &bounds, surfaceBrush);
+        DeleteObject(surfaceBrush);
         HBRUSH brush = CreateSolidBrush(fill);
-        HPEN pen = CreatePen(PS_SOLID, 1, id == 4 && enabled ? RGB(150, 150, 155) : fill);
+        HPEN pen = CreatePen(PS_SOLID, 1, id == 1 && enabled ? fill : outline);
         const HGDIOBJ oldBrush = SelectObject(dc, brush);
         const HGDIOBJ oldPen = SelectObject(dc, pen);
         RoundRect(dc, bounds.left, bounds.top, bounds.right, bounds.bottom, rounding, rounding);
